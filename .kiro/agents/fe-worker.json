@@ -1,8 +1,8 @@
 {
   "name": "fe-worker",
   "description": "Parallel Frontend Worker specializing in Next.js 16 + React 19 + Tailwind v4 + shadcn/ui dashboard components inside an isolated Git worktree.",
-  "model": "claude-haiku-4.5",
-  "tools": ["read", "write", "shell"],
+  "model": "gpt-6-luna[low]",
+  "tools": ["fs_read", "fs_write", "execute_bash", "code", "grep", "glob", "report", "@kirocrew-work"],
   "resources": [
     "file://AGENTS.md",
     "file://package.json",

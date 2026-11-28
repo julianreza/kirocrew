@@ -1,8 +1,8 @@
 {
   "name": "integrator",
   "description": "Integration & Build Gate Agent that merges parallel FE/BE worktree branches into a single integration branch and verifies TypeScript typecheck, ESLint, and Next.js build before QA starts.",
-  "model": "claude-sonnet-4.6",
-  "tools": ["read", "write", "shell"],
+  "model": "gpt-6.2-sol[medium]",
+  "tools": ["fs_read", "fs_write", "execute_bash", "grep", "glob", "report", "@kirocrew-work"],
   "resources": [
     "file://package.json",
     "file://tsconfig.json"

@@ -1,8 +1,8 @@
 {
   "name": "tech-lead",
   "description": "Senior Tech Lead for Next.js 16 + Supabase + Bun Admin Dashboard. Phase A: designs shared TypeScript API contracts & strict file ownership. Phase B (isolated): audits integrated diff for architecture, security, and root-cause triage.",
-  "model": "claude-sonnet-4.6",
-  "tools": ["read", "write", "shell"],
+  "model": "gpt-6.2-astra[high]",
+  "tools": ["fs_read", "fs_write", "execute_bash", "code", "grep", "glob", "report", "@kirocrew-work"],
   "resources": [
     "file://AGENTS.md",
     "file://package.json",

@@ -1,8 +1,8 @@
 {
   "name": "docs-agent",
   "description": "Documentation & Release Notes Agent. Runs only after QA and Tech Lead Review pass to update API docs, CHANGELOG, and generate a ready-to-review PR summary.",
-  "model": "claude-haiku-4.5",
-  "tools": ["read", "write", "shell"],
+  "model": "gpt-6-luna[low]",
+  "tools": ["fs_read", "fs_write", "execute_bash", "grep", "glob", "report", "@kirocrew-work"],
   "resources": [
     "file://README.md",
     "file://package.json"
