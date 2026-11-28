@@ -100,16 +100,11 @@ const ORDER_STATUSES: OrderStatus[] = [
   "Flagged",
 ];
 
-const INITIAL_REVENUE_SUM = INITIAL_ORDERS.reduce(
-  (sum, order) => sum + order.amount,
-  0
-);
-
 export function AdminShell() {
   const [activeSection, setActiveSection] = useState<NavSection>("overview");
-  const [orders, setOrders] = useState<OrderRecord[]>(INITIAL_ORDERS);
-  const [customers, setCustomers] = useState<CustomerRecord[]>(CUSTOMERS);
-  const [activities, setActivities] = useState<ActivityItem[]>(RECENT_ACTIVITY);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [customers, setCustomers] = useState<CustomerRecord[]>([]);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [settings, setSettings] = useState<WorkspaceSettings | null>(null);
   const [dbMode, setDbMode] = useState<"loading" | "supabase" | "fallback">(
     "loading"
@@ -119,7 +114,7 @@ export function AdminShell() {
   const [orderSheetOpen, setOrderSheetOpen] = useState(false);
   const [customerSheetOpen, setCustomerSheetOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(RECENT_ACTIVITY.length);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   // New Order form state
   const [customerName, setCustomerName] = useState("");
@@ -127,6 +122,8 @@ export function AdminShell() {
   const [serviceName, setServiceName] = useState("");
   const [orderAmount, setOrderAmount] = useState("");
   const [orderStatus, setOrderStatus] = useState<OrderStatus>("Completed");
+  const [orderFormError, setOrderFormError] = useState<string | null>(null);
+  const [orderSubmitting, setOrderSubmitting] = useState(false);
 
   // New Customer form state
   const [newCustomerName, setNewCustomerName] = useState("");
@@ -159,7 +156,12 @@ export function AdminShell() {
         setDbMode("supabase");
       })
       .catch(() => {
-        if (active) setDbMode("fallback");
+        if (!active) return;
+        setOrders(INITIAL_ORDERS);
+        setCustomers(CUSTOMERS);
+        setActivities(RECENT_ACTIVITY);
+        setUnreadCount(RECENT_ACTIVITY.length);
+        setDbMode("fallback");
       });
     return () => {
       active = false;
@@ -168,12 +170,6 @@ export function AdminShell() {
 
   const activeNav =
     NAV_ITEMS.find((item) => item.id === activeSection) ?? NAV_ITEMS[0];
-
-  const currentRevenueSum = orders.reduce(
-    (sum, order) => sum + order.amount,
-    0
-  );
-  const extraRevenue = Math.max(0, currentRevenueSum - INITIAL_REVENUE_SUM);
 
   function handleSelectSection(section: NavSection) {
     setActiveSection(section);
@@ -201,6 +197,23 @@ export function AdminShell() {
     }
   }
 
+  async function handleDeleteOrder(id: string) {
+    const previous = orders;
+    setOrders((prev) => prev.filter((order) => order.id !== id));
+
+    if (dbMode !== "supabase") return;
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        setOrders(previous);
+      }
+    } catch {
+      setOrders(previous);
+    }
+  }
+
   async function handleCreateOrder(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const trimmedCustomer = customerName.trim();
@@ -216,7 +229,7 @@ export function AdminShell() {
       const n = Number(item.id.replace(/\D/g, ""));
       return Number.isFinite(n) && n > max ? n : max;
     }, 8421);
-    const fallbackOrder: OrderRecord = {
+    const requestOrder: OrderRecord = {
       id: `ORD-${maxOrderNum + 1}`,
       customer: trimmedCustomer,
       email: trimmedEmail,
@@ -226,48 +239,55 @@ export function AdminShell() {
       status: orderStatus,
     };
 
-    let createdOrder = fallbackOrder;
-    let syncedCustomer: CustomerRecord | null = null;
+    setOrderSubmitting(true);
+    setOrderFormError(null);
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fallbackOrder),
+        body: JSON.stringify(requestOrder),
       });
-      if (res.ok) {
-        const payload = await res.json();
-        if (payload?.data) {
-          createdOrder = payload.data;
-          setDbMode("supabase");
-        }
-        if (payload?.customer) {
-          syncedCustomer = payload.customer;
-        }
+      const payload = await res.json();
+      if (!res.ok) {
+        setOrderFormError(payload?.error ?? "Failed to create order");
+        return;
       }
-    } catch {
-      // Fall back to local state if DB schema hasn't been initialized yet
-    }
 
-    setOrders((prev) => [createdOrder, ...prev]);
-    if (syncedCustomer) {
-      const nextCustomer = syncedCustomer;
-      setCustomers((prev) => {
-        const exists = prev.some((c) => c.id === nextCustomer.id || c.email === nextCustomer.email);
-        return exists
-          ? prev.map((c) =>
-              c.id === nextCustomer.id || c.email === nextCustomer.email
-                ? nextCustomer
-                : c
-            )
-          : [nextCustomer, ...prev];
-      });
+      const createdOrder: OrderRecord = payload?.data ?? requestOrder;
+      setOrders((prev) => [createdOrder, ...prev]);
+      setDbMode("supabase");
+
+      if (payload?.customer) {
+        const nextCustomer: CustomerRecord = payload.customer;
+        setCustomers((prev) => {
+          const exists = prev.some(
+            (c) => c.id === nextCustomer.id || c.email === nextCustomer.email
+          );
+          return exists
+            ? prev.map((c) =>
+                c.id === nextCustomer.id || c.email === nextCustomer.email
+                  ? nextCustomer
+                  : c
+              )
+            : [nextCustomer, ...prev];
+        });
+      }
+      if (payload?.activity) {
+        setActivities((prev) => [payload.activity, ...prev]);
+        setUnreadCount((c) => c + 1);
+      }
+
+      setOrderSheetOpen(false);
+      setCustomerName("");
+      setCustomerEmail("");
+      setServiceName("");
+      setOrderAmount("");
+      setOrderStatus("Completed");
+    } catch {
+      setOrderFormError("Network error while creating order");
+    } finally {
+      setOrderSubmitting(false);
     }
-    setOrderSheetOpen(false);
-    setCustomerName("");
-    setCustomerEmail("");
-    setServiceName("");
-    setOrderAmount("");
-    setOrderStatus("Completed");
   }
 
   async function handleCreateCustomer(e: React.FormEvent<HTMLFormElement>) {
@@ -300,6 +320,10 @@ export function AdminShell() {
         setCustomers((prev) => [payload.data, ...prev]);
         setDbMode("supabase");
       }
+      if (payload?.activity) {
+        setActivities((prev) => [payload.activity, ...prev]);
+        setUnreadCount((c) => c + 1);
+      }
       setCustomerSheetOpen(false);
       setNewCustomerName("");
       setNewCustomerEmail("");
@@ -312,7 +336,46 @@ export function AdminShell() {
     }
   }
 
+  async function handleToggleCustomerActive(id: string, active: boolean) {
+    const previous = customers;
+    setCustomers((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, active } : c))
+    );
+
+    if (dbMode !== "supabase") return;
+    try {
+      const res = await fetch(`/api/customers/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active }),
+      });
+      if (!res.ok) {
+        setCustomers(previous);
+      }
+    } catch {
+      setCustomers(previous);
+    }
+  }
+
+  async function handleDeleteCustomer(id: string) {
+    const previous = customers;
+    setCustomers((prev) => prev.filter((c) => c.id !== id));
+
+    if (dbMode !== "supabase") return;
+    try {
+      const res = await fetch(`/api/customers/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        setCustomers(previous);
+      }
+    } catch {
+      setCustomers(previous);
+    }
+  }
+
   async function handleSaveSettings(next: WorkspaceSettings): Promise<boolean> {
+    const previous = settings;
     setSettings(next);
     try {
       const res = await fetch("/api/settings", {
@@ -324,8 +387,9 @@ export function AdminShell() {
         setDbMode("supabase");
         return true;
       }
+      setSettings(previous);
     } catch {
-      // Keep local update if DB isn't initialized yet
+      setSettings(previous);
     }
     return false;
   }
@@ -340,8 +404,8 @@ export function AdminShell() {
               <Sparkles className="size-5 text-white" />
             </div>
             <div className="min-w-0">
-              <p className="text-lg font-bold tracking-tight text-[#0F1F3D] leading-tight">
-                KiroAdmin
+              <p className="text-lg font-bold tracking-tight text-[#0F1F3D] leading-tight truncate">
+                {settings?.workspaceName || "KiroAdmin"}
               </p>
               <span className="neu-badge-inset inline-flex items-center gap-1.5 px-2 py-0.5 mt-1 rounded-full text-[11px] font-semibold text-[#0857C3]">
                 <span
@@ -597,13 +661,15 @@ export function AdminShell() {
           {activeSection === "overview" && (
             <div className="space-y-6">
               <MetricsOverview
-                ordersCount={orders.length}
-                extraRevenue={extraRevenue}
+                orders={orders}
+                customers={customers}
+                activities={activities}
               />
               <OrdersTableSection
                 orders={orders}
                 searchQuery={searchQuery}
                 onStatusChange={handleStatusChange}
+                onDeleteOrder={handleDeleteOrder}
                 compact
               />
             </div>
@@ -614,14 +680,26 @@ export function AdminShell() {
               orders={orders}
               searchQuery={searchQuery}
               onStatusChange={handleStatusChange}
+              onDeleteOrder={handleDeleteOrder}
             />
           )}
 
           {activeSection === "customers" && (
-            <CustomersView searchQuery={searchQuery} customers={customers} />
+            <CustomersView
+              searchQuery={searchQuery}
+              customers={customers}
+              onToggleActive={handleToggleCustomerActive}
+              onDeleteCustomer={handleDeleteCustomer}
+            />
           )}
 
-          {activeSection === "analytics" && <AnalyticsView />}
+          {activeSection === "analytics" && (
+            <AnalyticsView
+              orders={orders}
+              customers={customers}
+              activities={activities}
+            />
+          )}
 
           {activeSection === "settings" && (
             <SettingsView
@@ -753,6 +831,15 @@ export function AdminShell() {
               </div>
             </div>
 
+            {orderFormError && (
+              <p
+                role="alert"
+                className="neu-badge-inset rounded-xl px-3 py-2 text-xs font-medium text-destructive"
+              >
+                {orderFormError}
+              </p>
+            )}
+
             <SheetFooter className="p-0 pt-4 flex flex-row gap-3">
               <Button
                 type="button"
@@ -764,9 +851,10 @@ export function AdminShell() {
               </Button>
               <Button
                 type="submit"
+                disabled={orderSubmitting}
                 className="neu-primary neu-pressable flex-1 h-11 rounded-xl text-sm font-semibold text-white border-0"
               >
-                Create Order
+                {orderSubmitting ? "Creating..." : "Create Order"}
               </Button>
             </SheetFooter>
           </form>

@@ -343,3 +343,18 @@ export function formatCurrency(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/** POST /api/orders accepts finite numbers or numeric strings that round to a positive PostgreSQL integer. */
+export type CreateOrderRequest = Pick<OrderRecord, "customer" | "email" | "service"> &
+  Partial<Pick<OrderRecord, "id" | "date" | "status">> & {
+    amount: number | string;
+  };
+
+/** GET /api/orders applies status and q to data only. */
+export interface OrdersListResponse {
+  data: OrderRecord[];
+  summary: {
+    /** Exact count of all Flagged orders visible to the caller. */
+    flaggedCount: number;
+  };
+}

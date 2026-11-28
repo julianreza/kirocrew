@@ -1,0 +1,2783 @@
+/* ==========================================================================
+   Kiro Crew Unified 14-Slide Deck — 100% Pure Soft UI Neumorphism + BRI Brand
+   Strict Rules:
+     - Bookends (Slides 1 & 14): #0857C3 Pure Blue-on-Blue Neumorphism
+       (#053D8C dark shadow, #0D6DF2 light highlight, subtle #71C5E8 outer frame)
+     - Content Slides (2..13) + Overlays (HUD, Notes, Grid):
+       100% Pure #E8EEF5 Soft UI Neumorphism
+       - Raised: 10px 10px 22px #C5D1E0, -10px -10px 22px #FFFFFF
+       - Recessed: inset 6px 6px 14px #C5D1E0, inset -6px -6px 14px #FFFFFF
+       - Subtle edge bevel ONLY: 1px solid rgba(255, 255, 255, 0.72)
+       - ZERO flat solid banners, ZERO hard wireframe borders, ZERO flat stripes
+       - ZERO pitch-black #0B1528 boxes, ZERO CSS gradients
+       - BRI Nusantara (#0857C3) / Cakrawala (#307FE2) / Mentari (#71C5E8) strictly
+         in icons, numbers, tiny dots/bars, and typographic accents
+     - Logos: height: 44px; width: auto; object-fit: contain (never stretched)
+   ========================================================================== */
+
+:root {
+  --bri-nusantara: #0857C3;
+  --bri-cakrawala: #307FE2;
+  --bri-mentari: #71C5E8;
+  --bri-white: #FFFFFF;
+  --bri-soft: #DCE8F8;
+
+  --neu-bg: #E8EEF5;
+  --neu-shadow-dark: #C5D1E0;
+  --neu-shadow-light: #FFFFFF;
+  --neu-edge: rgba(255, 255, 255, 0.72);
+  --neu-edge-soft: rgba(255, 255, 255, 0.52);
+  --neu-ink: #0F172A;
+  --neu-ink-muted: #475569;
+  --neu-ink-subtle: #64748B;
+
+  --neu-blue-dark: #053D8C;
+  --neu-blue-light: #0D6DF2;
+  --neu-blue-edge: rgba(255, 255, 255, 0.16);
+
+  --neu-raised: 10px 10px 22px var(--neu-shadow-dark), -10px -10px 22px var(--neu-shadow-light);
+  --neu-raised-lg: 14px 14px 28px var(--neu-shadow-dark), -14px -14px 28px var(--neu-shadow-light);
+  --neu-raised-sm: 6px 6px 14px var(--neu-shadow-dark), -6px -6px 14px var(--neu-shadow-light);
+  --neu-inset: inset 6px 6px 14px var(--neu-shadow-dark), inset -6px -6px 14px var(--neu-shadow-light);
+  --neu-inset-lg: inset 8px 8px 18px var(--neu-shadow-dark), inset -8px -8px 18px var(--neu-shadow-light);
+
+  --neu-blue-raised: 12px 12px 26px var(--neu-blue-dark), -12px -12px 26px var(--neu-blue-light);
+  --neu-blue-raised-sm: 7px 7px 16px var(--neu-blue-dark), -7px -7px 16px var(--neu-blue-light);
+  --neu-blue-inset: inset 6px 6px 14px var(--neu-blue-dark), inset -6px -6px 14px var(--neu-blue-light);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --slide-w: 1920px;
+  --slide-h: 1080px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bri-nusantara);
+  color: var(--neu-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.28s ease;
+}
+
+body.theme-light {
+  background-color: var(--neu-bg);
+}
+
+/* ==========================================================================
+   KEYFRAME ANIMATIONS (Every Slide 1..14)
+   ========================================================================== */
+
+@keyframes fadeUpScale {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cardPop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes barGrow {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes neuFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes dotPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(48, 127, 226, 0.45);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 7px rgba(48, 127, 226, 0);
+  }
+}
+
+@keyframes dotPulseMentari {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(113, 197, 232, 0.55);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 7px rgba(113, 197, 232, 0);
+  }
+}
+
+@keyframes liveStatusPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.32);
+    opacity: 0.6;
+  }
+}
+
+@keyframes nudgeRight {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes arrowPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(-2px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes edgeFlow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes retryFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 28;
+  }
+}
+
+@keyframes nodePulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(8, 87, 195, 0.32), var(--neu-raised-sm);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(8, 87, 195, 0), var(--neu-raised-sm);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(8, 87, 195, 0), var(--neu-raised-sm);
+  }
+}
+
+@keyframes demoPhasePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(48, 127, 226, 0.36);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(48, 127, 226, 0);
+  }
+}
+
+/* ---------- 16:9 Viewport & Uniform Stage Scaling ---------- */
+
+.deck-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+}
+
+.deck-stage {
+  position: relative;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  flex: 0 0 auto;
+  transform-origin: center center;
+  overflow: hidden;
+  background-color: var(--neu-bg);
+}
+
+/* ---------- Base Slide Geometry & Re-triggerable Stagger ---------- */
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--neu-bg);
+  color: var(--neu-ink);
+}
+
+.slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.slide-bg-nusantara {
+  background-color: var(--bri-nusantara);
+  color: var(--bri-white);
+}
+
+.anim-enter {
+  opacity: 0;
+  transform: translateY(20px) scale(0.97);
+}
+
+.slide.is-active.is-animated .anim-enter {
+  animation: fadeUpScale 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 80ms);
+}
+
+.anim-pop {
+  opacity: 0;
+  transform: translateY(18px) scale(0.94);
+}
+
+.slide.is-active.is-animated .anim-pop {
+  animation: cardPop 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 90ms);
+}
+
+.anim-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.slide.is-active.is-animated .anim-bar {
+  animation: barGrow 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger, 2) * 95ms + 160ms);
+}
+
+/* ---------- Uniform Co-Brand Header (Identical height: 44px on ALL 14 slides) ---------- */
+
+.slide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 60px 10px 60px;
+  flex: 0 0 auto;
+  min-height: 82px;
+}
+
+.brand-logo {
+  display: block;
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.header-right-group {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+/* ---------- Pure Neumorphic Back to Agenda Button ---------- */
+
+.back-agenda-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: box-shadow 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.back-agenda-btn--neu {
+  border: 1px solid var(--neu-edge);
+  color: var(--bri-nusantara);
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.back-agenda-btn--neu:hover,
+.back-agenda-btn--neu:focus-visible {
+  box-shadow: var(--neu-inset);
+  color: var(--bri-cakrawala);
+  outline: none;
+}
+
+.back-agenda-btn--blue-neu {
+  border: 1px solid var(--neu-blue-edge);
+  color: var(--bri-white);
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-raised-sm);
+}
+
+.back-agenda-btn--blue-neu:hover,
+.back-agenda-btn--blue-neu:focus-visible {
+  box-shadow: var(--neu-blue-inset);
+  color: var(--bri-mentari);
+  outline: none;
+}
+
+/* ---------- Safe Slide Bodies & Bottom-Right Badge ---------- */
+
+.slide-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 64px 72px 64px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.slide-body-airy {
+  padding: 6px 112px 74px 112px;
+  justify-content: center;
+}
+
+.slide-body-graph {
+  padding: 2px 104px 70px 104px;
+  justify-content: center;
+}
+
+.slide-number-badge {
+  position: absolute;
+  right: 48px;
+  bottom: 24px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--bri-nusantara);
+  z-index: 4;
+}
+
+.slide-number-badge--white {
+  color: var(--bri-white);
+}
+
+/* ==========================================================================
+   PURE SOFT UI NEUMORPHISM PRIMITIVES (Zero Hard Wireframe Outlines!)
+   ========================================================================== */
+
+.neu-card {
+  background-color: var(--neu-bg);
+  border-radius: 24px;
+  box-shadow: var(--neu-raised);
+  border: 1px solid var(--neu-edge);
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.neu-card:hover {
+  box-shadow: var(--neu-raised-lg);
+  border-color: rgba(8, 87, 195, 0.22);
+}
+
+.neu-card-lg {
+  background-color: var(--neu-bg);
+  border-radius: 28px;
+  box-shadow: var(--neu-raised-lg);
+  border: 1px solid var(--neu-edge);
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.neu-well {
+  background-color: var(--neu-bg);
+  border-radius: 26px;
+  box-shadow: var(--neu-inset-lg);
+  border: 1px solid var(--neu-edge-soft);
+}
+
+.neu-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bri-nusantara);
+  width: fit-content;
+}
+
+.neu-pill-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--bri-cakrawala);
+  flex: 0 0 auto;
+  animation: dotPulse 2.2s ease-in-out infinite;
+}
+
+.neu-pill--blue {
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-inset);
+  color: var(--bri-white);
+  border: 1px solid var(--neu-blue-edge);
+}
+
+.neu-pill--blue .neu-pill-dot {
+  background-color: var(--bri-mentari);
+  animation: dotPulseMentari 2.2s ease-in-out infinite;
+}
+
+.neu-tag-raised {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-edge);
+  color: var(--bri-nusantara);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.neu-tag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bri-nusantara);
+  flex: 0 0 auto;
+}
+
+.neu-icon-disc {
+  width: 78px;
+  height: 78px;
+  border-radius: 22px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bri-nusantara);
+  flex: 0 0 auto;
+}
+
+.neu-icon-disc--sm {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+}
+
+.neu-icon-img {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* ---------- Typography Helpers ---------- */
+
+.section-head-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  margin-bottom: 30px;
+  flex: 0 0 auto;
+}
+
+.section-head-center--tight {
+  margin-bottom: 16px;
+  gap: 10px;
+}
+
+.section-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+  flex: 0 0 auto;
+}
+
+.slide-heading {
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--neu-ink);
+}
+
+.slide-heading--md {
+  font-size: 46px;
+}
+
+.slide-heading--graph {
+  font-size: 52px;
+}
+
+.slide-subtitle {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--neu-ink-muted);
+  margin-top: 6px;
+}
+
+.accent-blue {
+  color: var(--bri-nusantara);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.code-chip {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background-color: var(--neu-bg);
+  box-shadow: inset 3px 3px 6px var(--neu-shadow-dark), inset -3px -3px 6px var(--neu-shadow-light);
+  color: var(--bri-nusantara);
+}
+
+/* ==========================================================================
+   SLIDES 1 & 14 — Bookends (#0857C3 Pure Blue-on-Blue Neumorphism)
+   ========================================================================== */
+
+.slide-bookend {
+  padding: 34px 42px 72px 42px;
+}
+
+.bookend-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 4px solid rgba(113, 197, 232, 0.55);
+  border-radius: 34px;
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-raised);
+  padding: 28px 54px 32px 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.bookend-corner-mark {
+  position: absolute;
+  width: 164px;
+  height: 164px;
+  border-radius: 36px;
+  border: 5px solid var(--bri-white);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.bookend-corner-mark--tr {
+  right: -46px;
+  top: 88px;
+  border-color: var(--bri-mentari);
+  opacity: 0.24;
+}
+
+.bookend-corner-mark--bl {
+  left: -46px;
+  bottom: -46px;
+}
+
+.bookend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Slide 1 Cover Centerpiece */
+.cover-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 26px;
+  max-width: 1320px;
+  margin: auto;
+  position: relative;
+  z-index: 2;
+}
+
+.cover-emblem {
+  width: 118px;
+  height: 118px;
+  border-radius: 34px;
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-raised);
+  border: 1.5px solid var(--neu-blue-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: neuFloat 3.8s ease-in-out infinite;
+}
+
+.cover-emblem-inner {
+  width: 80px;
+  height: 80px;
+  border-radius: 22px;
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bri-mentari);
+}
+
+.cover-title {
+  font-size: 86px;
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  color: var(--bri-white);
+}
+
+.cover-mentari {
+  color: var(--bri-mentari);
+}
+
+.cover-subtitle {
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.44;
+  color: var(--bri-soft);
+  max-width: 1040px;
+}
+
+.cover-chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 6px;
+}
+
+.cover-chip {
+  padding: 14px 28px;
+  border-radius: 999px;
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-raised-sm);
+  border: 1px solid var(--neu-blue-edge);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--bri-white);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cover-chip:hover {
+  box-shadow: var(--neu-blue-raised);
+  border-color: rgba(113, 197, 232, 0.65);
+}
+
+.cover-chip strong {
+  color: var(--bri-mentari);
+  font-weight: 800;
+}
+
+/* Slide 14 Closing Bookend Split */
+.closing-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  gap: 48px;
+  align-items: center;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+  padding-top: 12px;
+}
+
+.closing-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.closing-headline {
+  font-size: 70px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--bri-white);
+}
+
+.closing-sub {
+  font-size: 22px;
+  line-height: 1.44;
+  color: var(--bri-soft);
+  max-width: 720px;
+}
+
+.closing-links {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.closing-neu-link {
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-raised-sm);
+  border: 1px solid var(--neu-blue-edge);
+  border-radius: 20px;
+  padding: 15px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.closing-neu-link:hover {
+  box-shadow: var(--neu-blue-raised);
+  border-color: rgba(113, 197, 232, 0.65);
+}
+
+.closing-link-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bri-mentari);
+}
+
+.closing-link-val {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--bri-white);
+  margin-top: 3px;
+}
+
+.closing-link-tag {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-inset);
+  color: var(--bri-mentari);
+  white-space: nowrap;
+}
+
+.closing-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.closing-qa-panel {
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-inset);
+  border: 1px solid var(--neu-blue-edge);
+  border-radius: 28px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.closing-qa-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bri-mentari);
+}
+
+.closing-qa-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--bri-white);
+}
+
+.closing-qa-card {
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-raised-sm);
+  border: 1px solid var(--neu-blue-edge);
+  border-radius: 18px;
+  padding: 15px 18px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.closing-qa-card:hover {
+  box-shadow: var(--neu-blue-raised);
+  border-color: rgba(113, 197, 232, 0.65);
+}
+
+.qa-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bri-mentari);
+  text-transform: uppercase;
+}
+
+.qa-q {
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--bri-white);
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+.qa-a {
+  font-size: 14.5px;
+  color: var(--bri-soft);
+  margin-top: 4px;
+  line-height: 1.38;
+}
+
+/* ==========================================================================
+   SLIDE 2 — Interactive Agenda (100% Pure Neumorphism — Zero Stripes!)
+   ========================================================================== */
+
+.agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 26px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.agenda-card {
+  appearance: none;
+  text-align: left;
+  font-family: var(--font-sans);
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised);
+  border: 1px solid var(--neu-edge);
+  border-radius: 26px;
+  padding: 26px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.agenda-card:hover,
+.agenda-card:focus-visible {
+  box-shadow: var(--neu-raised-lg);
+  border-color: rgba(8, 87, 195, 0.25);
+  outline: none;
+}
+
+.agenda-card:active {
+  box-shadow: var(--neu-inset);
+}
+
+.agenda-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.agenda-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  color: var(--bri-nusantara);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.agenda-num--cakrawala {
+  color: var(--bri-cakrawala);
+}
+
+.agenda-time-pill {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.agenda-card-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--neu-ink);
+  line-height: 1.2;
+}
+
+.agenda-card-desc {
+  font-size: 17px;
+  line-height: 1.44;
+  color: var(--neu-ink-muted);
+  margin-top: 6px;
+}
+
+.agenda-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bri-nusantara);
+  padding-top: 10px;
+  border-top: 1px solid rgba(197, 209, 224, 0.55);
+}
+
+.agenda-timeline-bar {
+  margin-top: 22px;
+  flex: 0 0 auto;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset-lg);
+  border: 1px solid var(--neu-edge-soft);
+  border-radius: 22px;
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.timeline-seg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-edge);
+}
+
+.timeline-seg--highlight {
+  background-color: var(--bri-soft);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid rgba(48, 127, 226, 0.25);
+}
+
+.timeline-seg-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bri-cakrawala);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeline-seg--highlight .timeline-seg-time {
+  color: var(--bri-nusantara);
+}
+
+.timeline-seg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--bri-nusantara);
+  animation: liveStatusPulse 1.8s ease-in-out infinite;
+}
+
+.timeline-seg-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--neu-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-seg--highlight .timeline-seg-label {
+  color: var(--bri-nusantara);
+}
+
+/* ==========================================================================
+   SLIDE 3 — 01 • THE SHIFT (1 Chat AI vs Orchestration)
+   ========================================================================== */
+
+.shift-grid {
+  display: grid;
+  grid-template-columns: 1fr 94px 1fr;
+  align-items: stretch;
+  gap: 28px;
+}
+
+.shift-col {
+  padding: 34px 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.shift-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.shift-label {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--neu-ink);
+}
+
+.shift-label--muted {
+  color: var(--neu-ink-muted);
+}
+
+.shift-badge {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background-color: var(--neu-bg);
+  border: 1px solid var(--neu-edge);
+}
+
+.shift-badge--inset {
+  box-shadow: var(--neu-raised-sm);
+  color: var(--neu-ink-subtle);
+}
+
+.shift-badge--blue {
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+}
+
+.flow-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.flow-step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 22px;
+  border-radius: 18px;
+  background-color: var(--neu-bg);
+  font-size: 22px;
+  font-weight: 700;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.flow-step:hover {
+  border-color: rgba(8, 87, 195, 0.22);
+}
+
+.flow-step--muted {
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-edge);
+  color: var(--neu-ink-muted);
+}
+
+.flow-step--active {
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  color: var(--neu-ink);
+}
+
+.flow-step-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
+
+.flow-step--muted .flow-step-num {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--neu-ink-subtle);
+}
+
+.flow-step--active .flow-step-num {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--bri-nusantara);
+}
+
+.flow-arrow-row {
+  display: flex;
+  justify-content: center;
+  color: var(--neu-ink-subtle);
+  height: 14px;
+  align-items: center;
+}
+
+.flow-arrow-row svg {
+  animation: arrowPulse 1.8s ease-in-out infinite;
+  animation-delay: calc(var(--arrow-idx, 0) * 300ms);
+}
+
+.flow-arrow-row--blue {
+  color: var(--bri-cakrawala);
+}
+
+.shift-vs-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shift-vs-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 26px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised);
+  border: 1px solid var(--neu-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bri-nusantara);
+}
+
+.shift-vs-circle svg {
+  animation: nudgeRight 1.8s ease-in-out infinite;
+}
+
+.shift-foot {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--neu-ink-subtle);
+  text-align: center;
+}
+
+.shift-foot--blue {
+  color: var(--bri-nusantara);
+}
+
+/* ==========================================================================
+   SLIDES 4 & 5 — 3-Card Pure Neumorphic Showcase (Traps & Why Orchestration)
+   ========================================================================== */
+
+.tri-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 38px;
+}
+
+.tri-card {
+  padding: 40px 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 460px;
+}
+
+.tri-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tri-index {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--bri-nusantara);
+  padding: 9px 18px;
+  border-radius: 14px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+}
+
+.tri-title {
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--neu-ink);
+}
+
+.tri-caption {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.46;
+  color: var(--neu-ink-muted);
+  margin-top: 10px;
+}
+
+.tri-caption--lg {
+  font-size: 23px;
+}
+
+.tri-impact-well {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--bri-nusantara);
+}
+
+.tri-bar {
+  width: 84px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--bri-nusantara);
+  transition: width 0.25s ease;
+}
+
+.tri-bar--cakrawala {
+  background-color: var(--bri-cakrawala);
+}
+
+.tri-bar--mentari {
+  background-color: var(--bri-mentari);
+}
+
+.tri-card:hover .tri-bar {
+  width: 126px;
+}
+
+/* ==========================================================================
+   SLIDE 6 — 02 • PLATFORM PILIHAN: Kenapa Kiro Crew? (2x2 Pure Neumorphic)
+   ========================================================================== */
+
+.crew-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 34px;
+}
+
+.crew-card {
+  padding: 44px 44px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.crew-title {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--neu-ink);
+}
+
+.crew-caption {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.44;
+  color: var(--neu-ink-muted);
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   SLIDE 7 — 02 • MENTAL MODEL (#front-desk-diagram + 3 Pure Neu Compare Cards)
+   ========================================================================== */
+
+.arch-diagram-well {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+#front-desk-diagram {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.arch-compare-grid {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.arch-compare-card {
+  padding: 18px 24px;
+}
+
+.arch-compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.arch-compare-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arch-compare-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--bri-nusantara);
+  flex: 0 0 auto;
+}
+
+.arch-compare-dot--mentari {
+  background-color: var(--bri-mentari);
+}
+
+.arch-compare-dot--cakrawala {
+  background-color: var(--bri-cakrawala);
+}
+
+.arch-compare-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--neu-ink);
+}
+
+.arch-compare-tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+  white-space: nowrap;
+}
+
+.arch-compare-body {
+  font-size: 15px;
+  line-height: 1.44;
+  color: var(--neu-ink-muted);
+}
+
+/* ==========================================================================
+   SLIDE 8 — 02 • 3 PERSISTENT BOTS (Pure Neumorphic Tall Cards + Live Pulse)
+   ========================================================================== */
+
+.bots-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  min-height: 0;
+}
+
+.bot-card {
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.bot-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bot-channel-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  color: var(--bri-nusantara);
+}
+
+.bot-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bri-cakrawala);
+  animation: liveStatusPulse 1.8s ease-in-out infinite;
+}
+
+.bot-live-dot--nusantara {
+  background-color: var(--bri-nusantara);
+}
+
+.bot-live-dot--mentari {
+  background-color: var(--bri-mentari);
+}
+
+.bot-name {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--neu-ink);
+  line-height: 1.15;
+  margin-top: 14px;
+}
+
+.bot-role-sub {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--bri-nusantara);
+  margin-top: 4px;
+}
+
+.bot-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bot-meta-chip {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--neu-ink-muted);
+}
+
+.bot-bullet-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bot-bullet-list li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 16.5px;
+  line-height: 1.42;
+  color: var(--neu-ink-muted);
+}
+
+.bot-bullet-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bri-cakrawala);
+}
+
+.bot-dashboard-box {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+
+.bot-dashboard-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bri-nusantara);
+  margin-bottom: 4px;
+}
+
+.bot-dashboard-val {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--neu-ink);
+  line-height: 1.38;
+}
+
+/* ==========================================================================
+   SLIDE 9 — 03 • AGENT GRAPH (Pure Recessed Well + Raised Nodes)
+   ========================================================================== */
+
+.graph-stage {
+  padding: 18px 32px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.graph-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.phase-pills {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.phase-btn {
+  appearance: none;
+  border: 1px solid var(--neu-edge);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--neu-ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.phase-btn:hover,
+.phase-btn:focus-visible {
+  color: var(--bri-nusantara);
+  border-color: rgba(8, 87, 195, 0.25);
+  outline: none;
+}
+
+.phase-btn.is-active {
+  background-color: var(--bri-nusantara);
+  border-color: var(--bri-nusantara);
+  color: var(--bri-white);
+  box-shadow: 6px 6px 14px var(--neu-shadow-dark), -4px -4px 10px var(--neu-shadow-light);
+}
+
+.phase-num-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phase-btn.is-active .phase-num-dot {
+  background-color: var(--bri-white);
+  box-shadow: none;
+  color: var(--bri-nusantara);
+}
+
+.phase-toggle-btn {
+  appearance: none;
+  border: 1px solid var(--neu-edge);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--bri-nusantara);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: box-shadow 0.16s ease, color 0.16s ease;
+  white-space: nowrap;
+}
+
+.phase-toggle-btn:hover,
+.phase-toggle-btn:focus-visible {
+  box-shadow: var(--neu-inset);
+  outline: none;
+}
+
+.phase-toggle-btn.is-paused {
+  box-shadow: var(--neu-inset);
+  color: var(--neu-ink-muted);
+}
+
+.phase-toggle-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.graph-canvas {
+  position: relative;
+  width: 1620px;
+  height: 450px;
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
+.graph-svg {
+  position: absolute;
+  inset: 0;
+  width: 1620px;
+  height: 450px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edge-base {
+  fill: none;
+  stroke: #CBD6E4;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.edge-flow {
+  fill: none;
+  stroke: var(--bri-cakrawala);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 10 8;
+  opacity: 0.35;
+  animation: edgeFlow 1.2s linear infinite;
+  transition: opacity 0.32s ease, stroke 0.32s ease, stroke-width 0.32s ease;
+}
+
+.edge-flow.is-lit {
+  stroke: var(--bri-nusantara);
+  stroke-width: 4;
+  opacity: 1;
+}
+
+.edge-retry {
+  fill: none;
+  stroke: var(--neu-ink-subtle);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 6;
+  opacity: 0.5;
+  animation: retryFlow 1.6s linear infinite;
+  transition: opacity 0.3s ease, stroke 0.3s ease;
+}
+
+.edge-retry.is-lit {
+  stroke: var(--bri-cakrawala);
+  opacity: 0.95;
+}
+
+.edge-particle-group {
+  opacity: 0.4;
+  transition: opacity 0.32s ease;
+}
+
+.edge-particle-group.is-lit {
+  opacity: 1;
+}
+
+.g-node {
+  position: absolute;
+  background-color: var(--neu-bg);
+  border-radius: 20px;
+  box-shadow: 8px 8px 18px var(--neu-shadow-dark), -8px -8px 18px var(--neu-shadow-light);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--neu-edge);
+  transition: box-shadow 0.28s ease, background-color 0.28s ease, border-color 0.28s ease;
+  cursor: pointer;
+}
+
+.g-node:hover {
+  box-shadow: var(--neu-raised);
+  border-color: rgba(8, 87, 195, 0.28);
+}
+
+.g-node-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background-color: var(--neu-bg);
+  box-shadow: inset 4px 4px 9px var(--neu-shadow-dark), inset -4px -4px 9px var(--neu-shadow-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bri-nusantara);
+  flex: 0 0 auto;
+  transition: background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.g-node-text {
+  min-width: 0;
+}
+
+.g-node-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.18;
+  color: var(--neu-ink);
+  white-space: nowrap;
+  transition: color 0.28s ease;
+}
+
+.g-node-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--neu-ink-muted);
+  margin-top: 3px;
+  white-space: nowrap;
+  transition: color 0.28s ease;
+}
+
+.g-node.is-node-active {
+  background-color: var(--bri-nusantara);
+  border-color: var(--bri-nusantara);
+  transform: translateY(-3px) scale(1.03);
+  animation: nodePulseRing 1.9s ease-out infinite;
+}
+
+.g-node.is-node-active .g-node-icon {
+  background-color: var(--bri-white);
+  box-shadow: none;
+  color: var(--bri-nusantara);
+}
+
+.g-node.is-node-active .g-node-title {
+  color: var(--bri-white);
+}
+
+.g-node.is-node-active .g-node-sub {
+  color: var(--bri-mentari);
+}
+
+.graph-mini-badge {
+  position: absolute;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bri-nusantara);
+  text-align: center;
+  pointer-events: none;
+}
+
+.graph-retry-pill {
+  position: absolute;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-edge);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--neu-ink-muted);
+  pointer-events: none;
+  transition: color 0.28s ease;
+}
+
+.graph-retry-pill.is-lit {
+  color: var(--bri-nusantara);
+}
+
+.graph-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px 24px;
+  border-radius: 18px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-edge);
+}
+
+.graph-status-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.graph-status-tag {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.graph-status-text {
+  font-size: 19.5px;
+  font-weight: 600;
+  color: var(--neu-ink);
+}
+
+.graph-status-hint {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--neu-ink-subtle);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   SLIDE 10 — 03 • DETAIL WORKFLOW (#pipeline-diagram in Pure Recessed Well)
+   ========================================================================== */
+
+.pipeline-stage-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 26px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#pipeline-diagram {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+#pipeline-diagram .pipeline-step-pill {
+  font-size: 14.5px !important;
+  padding: 9px 16px !important;
+}
+
+#pipeline-diagram #pipeline-step-detail {
+  padding: 16px 22px !important;
+}
+
+#pipeline-diagram #pipeline-detail-title {
+  font-size: 19px !important;
+}
+
+#pipeline-diagram #pipeline-detail-summary {
+  font-size: 16px !important;
+}
+
+#pipeline-diagram #pipeline-detail-guardrail,
+#pipeline-diagram #pipeline-detail-artifacts {
+  font-size: 14.5px !important;
+}
+
+/* ==========================================================================
+   SLIDE 11 — 03 • KEAMANAN & KONTROL (Pure Raised Cards + Soft Recessed Code)
+   ========================================================================== */
+
+.metrics-neu-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 0.84fr 1.16fr;
+  gap: 36px;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.metrics-left-card {
+  padding: 36px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.metrics-left-title {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.09;
+  letter-spacing: -0.025em;
+  color: var(--neu-ink);
+  margin-top: 14px;
+}
+
+.metrics-left-desc {
+  font-size: 19px;
+  line-height: 1.48;
+  color: var(--neu-ink-muted);
+  margin-top: 12px;
+}
+
+/* Pure Soft Recessed Neumorphic Code Well (Replaces pitch-black terminal box!) */
+.denylist-well {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset-lg);
+  border: 1px solid var(--neu-edge-soft);
+  border-radius: 22px;
+  padding: 20px 24px;
+}
+
+.denylist-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bri-nusantara);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.denylist-code {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--neu-ink);
+}
+
+.code-kw {
+  color: var(--bri-nusantara);
+  font-weight: 700;
+}
+
+.code-comment {
+  color: var(--neu-ink-subtle);
+}
+
+.metrics-right-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 26px;
+  min-height: 0;
+}
+
+.metric-neu-card {
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metric-val-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 11px 22px;
+  border-radius: 18px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--bri-nusantara);
+  width: fit-content;
+}
+
+.metric-val-pill--cakrawala {
+  color: var(--bri-cakrawala);
+}
+
+.metric-card-label {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--neu-ink);
+  line-height: 1.24;
+  margin-top: 10px;
+}
+
+.metric-card-desc {
+  font-size: 16px;
+  line-height: 1.44;
+  color: var(--neu-ink-muted);
+}
+
+/* ==========================================================================
+   SLIDE 12 — 03 • BIAYA & KECEPATAN (Pure Neumorphic Charts — Zero Flat Banners!)
+   ========================================================================== */
+
+.charts-split-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 0.94fr 1.06fr;
+  gap: 28px;
+  min-height: 0;
+}
+
+.chart-panel-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+}
+
+/* Pure Raised Neumorphic Hero Card (Replaces flat solid #0857C3 banner!) */
+.t7-hero-card {
+  background-color: var(--neu-bg);
+  border-radius: 24px;
+  box-shadow: var(--neu-raised);
+  border: 1px solid var(--neu-edge);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 0 0 auto;
+}
+
+.t7-hero-stat {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.16;
+  color: var(--bri-nusantara);
+}
+
+.t7-hero-desc {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--neu-ink-muted);
+  margin-top: 4px;
+}
+
+.t7-doughnut-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chart-card-title {
+  font-size: 17.5px;
+  font-weight: 800;
+  color: var(--neu-ink);
+  flex: 0 0 auto;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.tier-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.tier-pill {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+}
+
+.tier-pill-head {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--bri-nusantara);
+}
+
+.tier-pill-sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--neu-ink-muted);
+  margin-top: 2px;
+}
+
+/* Right Chart Card — Pure Raised Neumorphism (Replaces solid #307FE2 header!) */
+.chart-panel-right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 20px 24px 18px 24px;
+  gap: 14px;
+}
+
+.t9-neu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 0 0 auto;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(197, 209, 224, 0.55);
+}
+
+.t9-banner-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--neu-ink);
+}
+
+.t9-banner-badge {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.t9-surface {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.t9-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  flex: 0 0 auto;
+}
+
+/* Pure Recessed KPI Wells (Zero border-left stripe!) */
+.t9-kpi-box {
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  border-radius: 16px;
+  padding: 13px 18px;
+}
+
+.t9-kpi-val {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--bri-nusantara);
+}
+
+.t9-kpi-val--cakrawala {
+  color: var(--bri-cakrawala);
+}
+
+.t9-kpi-cap {
+  font-size: 13px;
+  color: var(--neu-ink-muted);
+  margin-top: 3px;
+}
+
+/* ==========================================================================
+   SLIDE 13 — 04 • LIVE DEMO & PLAYBOOK (100% Pure Soft UI — Zero Dark Boxes!)
+   ========================================================================== */
+
+.demo-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 20px;
+}
+
+.demo-step-card {
+  padding: 22px 22px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-minute-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  color: var(--bri-nusantara);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  width: fit-content;
+  animation: demoPhasePulse 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--step-idx, 0) * 550ms);
+}
+
+.demo-step-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--bri-cakrawala);
+}
+
+.demo-step-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--neu-ink);
+  line-height: 1.22;
+  margin-top: 12px;
+}
+
+.demo-step-body {
+  font-size: 15.5px;
+  line-height: 1.44;
+  color: var(--neu-ink-muted);
+  margin-top: 8px;
+}
+
+.demo-step-prompt {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  border: 1px solid var(--neu-edge-soft);
+  border-radius: 14px;
+  padding: 10px 13px;
+  color: var(--bri-nusantara);
+  font-weight: 700;
+}
+
+.demo-bottom-grid {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 24px;
+}
+
+.demo-quickstart-box,
+.demo-dont-box {
+  padding: 20px 24px;
+}
+
+.demo-box-heading {
+  font-size: 18.5px;
+  font-weight: 800;
+  color: var(--neu-ink);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-heading-badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bri-nusantara);
+}
+
+/* Pure Soft Recessed CLI Code Well (Replaces pitch-black CLI box!) */
+.demo-cli-block {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.68;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset-lg);
+  border: 1px solid var(--neu-edge-soft);
+  color: var(--neu-ink);
+  border-radius: 16px;
+  padding: 13px 18px;
+}
+
+.cli-prompt {
+  color: var(--bri-nusantara);
+  font-weight: 800;
+}
+
+.demo-dont-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.demo-dont-list li {
+  font-size: 15px;
+  line-height: 1.42;
+  color: var(--neu-ink-muted);
+  padding: 8px 14px 8px 34px;
+  border-radius: 13px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  position: relative;
+}
+
+.demo-dont-list li strong {
+  color: var(--neu-ink);
+}
+
+.demo-dont-list li::before {
+  content: '×';
+  position: absolute;
+  left: 13px;
+  top: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--bri-nusantara);
+}
+
+/* ==========================================================================
+   ADAPTIVE NEUMORPHIC FLOATING HUD, PROGRESS BAR, NOTES & GRID MODAL
+   ========================================================================== */
+
+.deck-progress-track {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background-color: rgba(8, 87, 195, 0.14);
+  z-index: 40;
+}
+
+.deck-progress-fill {
+  height: 100%;
+  width: 7.14%;
+  background-color: var(--bri-mentari);
+  transition: width 0.24s ease;
+}
+
+.deck-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  border: 1px solid var(--neu-edge);
+  color: var(--neu-ink);
+  z-index: 45;
+  font-family: var(--font-sans);
+  transition: background-color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, color 0.24s ease;
+}
+
+.hud-btn {
+  appearance: none;
+  border: 1px solid var(--neu-edge);
+  background-color: var(--neu-bg);
+  box-shadow: 3px 3px 7px var(--neu-shadow-dark), -3px -3px 7px var(--neu-shadow-light);
+  color: var(--neu-ink);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hud-btn:hover,
+.hud-btn:focus-visible {
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+  outline: none;
+}
+
+.hud-btn.is-active {
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+}
+
+.hud-kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: var(--bri-soft);
+  color: var(--bri-nusantara);
+}
+
+.hud-counter {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--bri-nusantara);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  min-width: 68px;
+  text-align: center;
+}
+
+.hud-sep {
+  width: 1px;
+  height: 18px;
+  background-color: var(--neu-shadow-dark);
+}
+
+/* Blue-on-Blue Neumorphic HUD Variant for Bookends (Slide 1 & Slide 14) */
+.deck-hud.is-blue-theme {
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-raised-sm);
+  border-color: var(--neu-blue-edge);
+  color: var(--bri-white);
+}
+
+.deck-hud.is-blue-theme .hud-btn {
+  border-color: var(--neu-blue-edge);
+  background-color: var(--bri-nusantara);
+  box-shadow: 4px 4px 9px var(--neu-blue-dark), -4px -4px 9px var(--neu-blue-light);
+  color: var(--bri-white);
+}
+
+.deck-hud.is-blue-theme .hud-btn:hover,
+.deck-hud.is-blue-theme .hud-btn:focus-visible,
+.deck-hud.is-blue-theme .hud-btn.is-active {
+  box-shadow: var(--neu-blue-inset);
+  color: var(--bri-mentari);
+}
+
+.deck-hud.is-blue-theme .hud-kbd {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--bri-mentari);
+}
+
+.deck-hud.is-blue-theme .hud-counter {
+  background-color: var(--bri-nusantara);
+  box-shadow: var(--neu-blue-inset);
+  color: var(--bri-mentari);
+}
+
+.deck-hud.is-blue-theme .hud-sep {
+  background-color: rgba(113, 197, 232, 0.35);
+}
+
+/* ---------- Pure Neumorphic Speaker Notes Drawer (N) ---------- */
+
+.notes-drawer {
+  position: fixed;
+  right: 22px;
+  bottom: 72px;
+  width: min(560px, calc(100vw - 44px));
+  max-height: 46vh;
+  background-color: var(--neu-bg);
+  color: var(--neu-ink);
+  box-shadow: var(--neu-raised-lg);
+  border: 1px solid var(--neu-edge);
+  border-radius: 26px;
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 18px 20px;
+  gap: 14px;
+}
+
+.notes-drawer.is-open {
+  display: flex;
+}
+
+.notes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notes-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--bri-nusantara);
+}
+
+.notes-timing {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+}
+
+.notes-close {
+  appearance: none;
+  border: 1px solid var(--neu-edge);
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--neu-ink);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.notes-close:hover {
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+}
+
+.notes-body {
+  padding: 16px 20px;
+  border-radius: 18px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset);
+  overflow-y: auto;
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: var(--neu-ink-muted);
+}
+
+.notes-body ul {
+  margin-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Pure Neumorphic Grid Overview Modal (G) ---------- */
+
+.grid-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(232, 238, 245, 0.96);
+  z-index: 70;
+  display: none;
+  flex-direction: column;
+  padding: 32px 44px;
+  overflow: hidden;
+}
+
+.grid-modal.is-open {
+  display: flex;
+}
+
+.grid-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex: 0 0 auto;
+  padding: 16px 24px;
+  border-radius: 22px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised);
+  border: 1px solid var(--neu-edge);
+}
+
+.grid-modal-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--bri-nusantara);
+}
+
+.grid-modal-close {
+  appearance: none;
+  border: 1px solid var(--neu-edge);
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--bri-nusantara);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.grid-modal-close:hover {
+  box-shadow: var(--neu-inset);
+}
+
+.grid-cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 6px 20px 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  align-content: start;
+}
+
+.grid-card-item {
+  appearance: none;
+  text-align: left;
+  font-family: var(--font-sans);
+  border-radius: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--neu-edge);
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--neu-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.grid-card-item:hover {
+  box-shadow: var(--neu-raised);
+  border-color: rgba(8, 87, 195, 0.25);
+}
+
+.grid-card-item.is-current {
+  box-shadow: var(--neu-inset);
+  color: var(--bri-nusantara);
+}
+
+.grid-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--bri-cakrawala);
+}
+
+.grid-card-item.is-current .grid-card-meta {
+  color: var(--bri-nusantara);
+}
+
+.grid-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.grid-card-sub {
+  font-size: 13px;
+  color: var(--neu-ink-muted);
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-enter,
+  .anim-pop,
+  .anim-bar,
+  .slide.is-active.is-animated .anim-enter,
+  .slide.is-active.is-animated .anim-pop,
+  .slide.is-active.is-animated .anim-bar {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .cover-emblem,
+  .neu-pill-dot,
+  .bot-live-dot,
+  .timeline-seg-dot,
+  .shift-vs-circle svg,
+  .flow-arrow-row svg,
+  .edge-flow,
+  .edge-retry,
+  .g-node.is-node-active,
+  .demo-minute-pill {
+    animation: none !important;
+  }
+
+  .neu-card:hover,
+  .g-node:hover {
+    transform: none !important;
+  }
+}
