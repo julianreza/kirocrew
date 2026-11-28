@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import type { OrderStatus } from "@/lib/dashboard-data";
+import type { OrdersListResponse, OrderStatus } from "@/lib/dashboard-data";
+
+const MAX_ORDER_AMOUNT = 2_147_483_647;
 
 const VALID_STATUSES = new Set<OrderStatus>([
   "Completed",
@@ -30,7 +32,14 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { data, error } = await query;
+  const [orders, flagged] = await Promise.all([
+    query,
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "Flagged"),
+  ]);
+  const error = orders.error ?? flagged.error;
   if (error) {
     return NextResponse.json(
       { error: error.message, code: error.code },
@@ -38,7 +47,17 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ data: data ?? [] });
+  if (flagged.count === null) {
+    return NextResponse.json(
+      { error: "Flagged order count unavailable", code: "COUNT_UNAVAILABLE" },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json<OrdersListResponse>({
+    data: orders.data ?? [],
+    summary: { flaggedCount: flagged.count },
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -49,15 +68,25 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Expected a JSON object" }, { status: 400 });
+  }
+
   const customer = typeof body.customer === "string" ? body.customer.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const service = typeof body.service === "string" ? body.service.trim() : "";
-  const amount = Math.round(Number(body.amount));
+  const amount =
+    typeof body.amount === "number" || typeof body.amount === "string"
+      ? Math.round(Number(body.amount))
+      : NaN;
   const status: OrderStatus = VALID_STATUSES.has(body.status as OrderStatus)
     ? (body.status as OrderStatus)
     : "Completed";
 
-  if (!customer || !email || !service || !Number.isFinite(amount) || amount <= 0) {
+  if (
+    !customer || !email || !service ||
+    !Number.isInteger(amount) || amount <= 0 || amount > MAX_ORDER_AMOUNT
+  ) {
     return NextResponse.json(
       { error: "customer, email, service, and positive amount are required" },
       { status: 400 }
