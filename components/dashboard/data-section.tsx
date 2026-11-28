@@ -58,6 +58,43 @@ const STATUS_BADGE_CLASSES: Record<OrderStatus, string> = {
 
 type AmountSort = "default" | "desc" | "asc";
 
+// Overview and Directory mount separate tables while sharing the same order rows.
+const initialOrderCountSnapshot = { pendingChanges: 0, generation: 0, flaggedOffset: 0 };
+let orderCountSnapshot = initialOrderCountSnapshot;
+const orderCountListeners = new Set<() => void>();
+
+function subscribeToOrderCount(listener: () => void) {
+  orderCountListeners.add(listener);
+  return () => {
+    orderCountListeners.delete(listener);
+  };
+}
+
+function getOrderCountSnapshot() {
+  return orderCountSnapshot;
+}
+
+function getInitialOrderCountSnapshot() {
+  return initialOrderCountSnapshot;
+}
+
+function updateOrderCountSnapshot(update: Partial<typeof initialOrderCountSnapshot>) {
+  orderCountSnapshot = { ...orderCountSnapshot, ...update };
+  orderCountListeners.forEach((listener) => listener());
+}
+
+async function trackOrderChange(change: () => void | Promise<void>) {
+  updateOrderCountSnapshot({
+    pendingChanges: orderCountSnapshot.pendingChanges + 1,
+    generation: orderCountSnapshot.generation + 1,
+  });
+  try {
+    await change();
+  } finally {
+    updateOrderCountSnapshot({ pendingChanges: orderCountSnapshot.pendingChanges - 1 });
+  }
+}
+
 function getInitials(name: string): string {
   return name
     .split(" ")
@@ -77,14 +114,17 @@ export function OrdersTableSection({
   orders: OrderRecord[];
   searchQuery: string;
   onStatusChange?: (id: string, status: OrderStatus) => void | Promise<void>;
-  onDeleteOrder?: (id: string) => void;
+  onDeleteOrder?: (id: string) => void | Promise<void>;
   compact?: boolean;
 }) {
   const [statusFilter, setStatusFilter] = React.useState<"All" | OrderStatus>("All");
   const [amountSort, setAmountSort] = React.useState<AmountSort>("default");
 
-  const [pendingChanges, setPendingChanges] = React.useState(0);
-  const [flaggedOffset, setFlaggedOffset] = React.useState(0);
+  const { pendingChanges, generation, flaggedOffset } = React.useSyncExternalStore(
+    subscribeToOrderCount,
+    getOrderCountSnapshot,
+    getInitialOrderCountSnapshot,
+  );
   const localFlaggedCount = orders.filter((order) => order.status === "Flagged").length;
   const flaggedCount = Math.max(0, localFlaggedCount + flaggedOffset);
 
@@ -102,29 +142,22 @@ export function OrdersTableSection({
         const payload: OrdersListResponse = await response.json();
         const count = payload?.summary?.flaggedCount;
         if (!Number.isSafeInteger(count) || count < 0) throw new Error("Invalid flagged count");
-        if (!controller.signal.aborted) {
+        if (
+          !controller.signal.aborted &&
+          orderCountSnapshot.pendingChanges === 0 &&
+          orderCountSnapshot.generation === generation
+        ) {
           // Preserve the global total as optimistic updates change the local rows.
-          setFlaggedOffset(count - localFlaggedCount);
+          updateOrderCountSnapshot({ flaggedOffset: count - localFlaggedCount });
         }
       } catch {
-        if (!controller.signal.aborted) setFlaggedOffset(0);
+        // Keep the last valid offset, or fall back to the local count on initial failure.
       }
     }
 
     void refreshFlaggedCount();
     return () => controller.abort();
-  }, [compact, localFlaggedCount, pendingChanges]);
-
-  async function changeStatus(id: string, status: OrderStatus) {
-    if (!onStatusChange) return;
-    if (compact) return onStatusChange(id, status);
-    setPendingChanges((count) => count + 1);
-    try {
-      await onStatusChange(id, status);
-    } finally {
-      setPendingChanges((count) => count - 1);
-    }
-  }
+  }, [compact, generation, localFlaggedCount, pendingChanges]);
 
   const filteredOrders = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -349,7 +382,9 @@ export function OrdersTableSection({
                         {onStatusChange ? (
                           <button
                             type="button"
-                            onClick={() => void changeStatus(order.id, nextStatus)}
+                            onClick={() => {
+                              void trackOrderChange(() => onStatusChange(order.id, nextStatus));
+                            }}
                             aria-label={`Cycle status for ${order.id} from ${order.status} to ${nextStatus}`}
                             title={`Click to set status to ${nextStatus}`}
                             className="inline-flex cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0857C3]"
@@ -362,7 +397,9 @@ export function OrdersTableSection({
                         {onDeleteOrder && (
                           <button
                             type="button"
-                            onClick={() => onDeleteOrder(order.id)}
+                            onClick={() => {
+                              void trackOrderChange(() => onDeleteOrder(order.id));
+                            }}
                             aria-label={`Delete order ${order.id}`}
                             title={`Delete ${order.id}`}
                             className="neu-raised-sm neu-pressable inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:text-destructive cursor-pointer"
