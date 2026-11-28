@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { cn } from "cn";
 
 import {
@@ -9,6 +9,7 @@ import {
   type CustomerRecord,
   formatCurrency,
   type OrderRecord,
+  type OrdersListResponse,
   type OrderStatus,
   type WorkspaceSettings,
 } from "@/lib/dashboard-data";
@@ -75,12 +76,55 @@ export function OrdersTableSection({
 }: {
   orders: OrderRecord[];
   searchQuery: string;
-  onStatusChange?: (id: string, status: OrderStatus) => void;
+  onStatusChange?: (id: string, status: OrderStatus) => void | Promise<void>;
   onDeleteOrder?: (id: string) => void;
   compact?: boolean;
 }) {
   const [statusFilter, setStatusFilter] = React.useState<"All" | OrderStatus>("All");
   const [amountSort, setAmountSort] = React.useState<AmountSort>("default");
+
+  const [pendingChanges, setPendingChanges] = React.useState(0);
+  const [flaggedOffset, setFlaggedOffset] = React.useState(0);
+  const localFlaggedCount = orders.filter((order) => order.status === "Flagged").length;
+  const flaggedCount = Math.max(0, localFlaggedCount + flaggedOffset);
+
+  React.useEffect(() => {
+    if (compact || pendingChanges > 0) return;
+    const controller = new AbortController();
+
+    async function refreshFlaggedCount() {
+      try {
+        const response = await fetch("/api/orders", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Orders summary unavailable");
+        const payload: OrdersListResponse = await response.json();
+        const count = payload?.summary?.flaggedCount;
+        if (!Number.isSafeInteger(count) || count < 0) throw new Error("Invalid flagged count");
+        if (!controller.signal.aborted) {
+          // Preserve the global total as optimistic updates change the local rows.
+          setFlaggedOffset(count - localFlaggedCount);
+        }
+      } catch {
+        if (!controller.signal.aborted) setFlaggedOffset(0);
+      }
+    }
+
+    void refreshFlaggedCount();
+    return () => controller.abort();
+  }, [compact, localFlaggedCount, pendingChanges]);
+
+  async function changeStatus(id: string, status: OrderStatus) {
+    if (!onStatusChange) return;
+    if (compact) return onStatusChange(id, status);
+    setPendingChanges((count) => count + 1);
+    try {
+      await onStatusChange(id, status);
+    } finally {
+      setPendingChanges((count) => count - 1);
+    }
+  }
 
   const filteredOrders = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -124,9 +168,26 @@ export function OrdersTableSection({
       <CardHeader className="px-5 sm:px-6 gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-base font-semibold text-foreground">
-              {compact ? "Recent Orders" : "Orders Directory"}
-            </CardTitle>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-base font-semibold text-foreground">
+                {compact ? "Recent Orders" : "Orders Directory"}
+              </CardTitle>
+              {!compact && (
+                <Badge
+                  variant="outline"
+                  role="status"
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 text-xs tabular-nums",
+                    flaggedCount > 0
+                      ? "border-amber-300 bg-amber-50 text-amber-900"
+                      : "border-border text-muted-foreground"
+                  )}
+                >
+                  <TriangleAlert aria-hidden="true" className="size-3.5" />
+                  {flaggedCount} flagged {flaggedCount === 1 ? "order" : "orders"}
+                </Badge>
+              )}
+            </div>
             <CardDescription className="text-xs text-muted-foreground mt-0.5">
               {filteredOrders.length} {filteredOrders.length === 1 ? "order" : "orders"} shown
               {compact ? " (top 5)" : ""}
@@ -155,13 +216,14 @@ export function OrdersTableSection({
         <div className="neu-inset inline-flex flex-wrap items-center gap-1.5 rounded-2xl p-1.5 w-fit">
           {STATUS_FILTERS.map((status) => {
             const isActive = statusFilter === status;
+            const isFlaggedToggle = !compact && status === "Flagged";
             return (
               <Button
                 key={status}
                 type="button"
                 variant="ghost"
                 size="xs"
-                onClick={() => setStatusFilter(status)}
+                onClick={() => setStatusFilter(isFlaggedToggle && isActive ? "All" : status)}
                 aria-pressed={isActive}
                 className={cn(
                   "neu-pressable rounded-xl px-3 h-7 text-xs font-medium transition-all",
@@ -170,7 +232,7 @@ export function OrdersTableSection({
                     : "neu-raised-sm text-muted-foreground hover:text-foreground"
                 )}
               >
-                {status}
+                {isFlaggedToggle ? "Flagged Only" : status}
               </Button>
             );
           })}
@@ -287,7 +349,7 @@ export function OrdersTableSection({
                         {onStatusChange ? (
                           <button
                             type="button"
-                            onClick={() => onStatusChange(order.id, nextStatus)}
+                            onClick={() => void changeStatus(order.id, nextStatus)}
                             aria-label={`Cycle status for ${order.id} from ${order.status} to ${nextStatus}`}
                             title={`Click to set status to ${nextStatus}`}
                             className="inline-flex cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0857C3]"
