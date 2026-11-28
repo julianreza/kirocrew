@@ -1,0 +1,5 @@
+import { AdminShell } from "@/components/dashboard/admin-shell";
+
+export default function HomePage() {
+  return <AdminShell />;
+}
