@@ -793,7 +793,7 @@
                   </div>
                   <span class="bot-channel-pill">
                     <span class="bot-live-dot" aria-hidden="true"></span>
-                    <span>#triage</span>
+                    <span>#issue-triage</span>
                   </span>
                 </div>
                 <h3 class="bot-name">Issue Triage Bot</h3>
@@ -1436,7 +1436,7 @@
                 </span>
                 <h3 class="demo-step-title">Pesan dari Discord</h3>
                 <p class="demo-step-body">
-                  Kirim permintaan fitur <strong>Customers Filter (Issue #4)</strong> ke Orchestrator Bot.
+                  Kirim permintaan fitur <strong>Customers Filter (Issue #16)</strong> ke Orchestrator Bot.
                 </p>
               </div>
               <div class="demo-step-prompt">
@@ -1707,8 +1707,8 @@
           'Tegaskan beda Regular Session vs Persistent Kiro Bot (memori, Living Dashboard, Heartbeat/Cron, session_send) vs Worker Agent (ephemeral di Git worktree bersih).'
         ],
         8: [
-          'Kenapa kita pisah jadi 3 Kiro Bots? Karena ritme kerja & izinnya berbeda: Orchestrator Bot (#delivery, Conductor), Issue Triage Bot (#issue-triage, strictly trust_reads / read-only), dan CI & Dependency Bot (#ci-health, Cron 08:00 zero-spam).',
-          'Ketiganya tidak saling mencemari memori, tapi bisa handoff otomatis lewat session_send.'
+          'Kenapa kita pisah jadi 3 Kiro Bots? Karena ritme kerja & izinnya berbeda: Orchestrator Bot (#delivery, Conductor), Issue Triage Bot (#issue-triage, strictly trust_reads / read-only), dan CI & Dependency Bot (#ci-health, build/lint + live 5xx probe).',
+          'Di Discord, PR juga dipisah ke #pull-requests dan bisa di-review otomatis via 0-Token PR Watcher + Code Review Sage v2.0. Error 500 server (instrumentation.ts) & UI crash (app/error.tsx) di Vercel juga otomatis melapor ke #ci-health dan GitHub Issue.'
         ],
         9: [
           'Sekarang setelah kenal 3 Bots & 6 Workers, lihat cara mereka bekerja sebagai Agent Graph hidup!',
@@ -1723,6 +1723,7 @@
         ],
         12: [
           'Jawab kekhawatiran biaya token & ROI: 60% volume eksekusi rutin (FE/BE/Docs) pakai Luna Low, Sol Medium untuk integrator/triage, dan Astra High hanya 18% untuk tech-lead & qa-agent — simulasi hemat ~62% token.',
+          'Selain Model Tiering, kita juga pakai 3 Zero-Token Script Watchers (GitHub Issue 1m, PR Review 2m, Live Prod 5xx 5m) yang memakai 0 token AI saat kondisi normal/idle — AI baru bangun saat benar-benar ada event.',
           'Grafik kanan: turnaround turun dari ~32 mnt ke ~9 mnt (3.5x) sekaligus menekan context drift dari 92% ke 10–15%.'
         ],
         13: [
