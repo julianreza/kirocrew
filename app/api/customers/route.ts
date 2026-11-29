@@ -1,17 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { reportServerError } from "@/lib/report-server-error";
-
-const VALID_PLANS = new Set(["Enterprise", "Growth", "Starter"]);
+import type { CustomersListResponse } from "@/lib/dashboard-data";
+import { parseCustomerFilters, parseCustomerInput } from "./customer-input";
 
 export async function GET(request: NextRequest) {
-  const q = request.nextUrl.searchParams.get("q")?.trim();
+  const parsed = parseCustomerFilters(request.nextUrl.searchParams);
+  if ("error" in parsed) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  const { q, plan, active } = parsed.filters;
 
   const supabase = await createClient();
   let query = supabase
     .from("customers")
     .select("id, name, email, plan, spent, joined, active")
     .order("spent", { ascending: false });
+
+  if (plan !== null) query = query.eq("plan", plan);
+  if (active !== null) query = query.eq("active", active);
 
   if (q) {
     const safe = q.replace(/[,()]/g, "");
@@ -20,12 +27,21 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { data, error } = await query;
-  if (error) {
-    const statusCode = error.code === "PGRST205" ? 503 : 500;
+  const [customers, activeCustomers, inactiveCustomers] = await Promise.all([
+    query,
+    supabase.from("customers").select("id", { count: "exact", head: true }).eq("active", true),
+    supabase.from("customers").select("id", { count: "exact", head: true }).eq("active", false),
+  ]);
+  const error = customers.error ?? activeCustomers.error ?? inactiveCustomers.error;
+  const activeCount = activeCustomers.count;
+  const inactiveCount = inactiveCustomers.count;
+  if (error || activeCount === null || inactiveCount === null) {
+    const message = error?.message ?? "Customer status counts unavailable";
+    const code = error?.code ?? "COUNT_UNAVAILABLE";
+    const statusCode = code === "PGRST205" ? 503 : 500;
     await reportServerError({
-      message: error.message,
-      code: error.code,
+      message,
+      code,
       method: "GET",
       path: request.nextUrl.pathname + request.nextUrl.search,
       routePath: "/api/customers",
@@ -34,36 +50,28 @@ export async function GET(request: NextRequest) {
       source: "api-handler",
     });
     return NextResponse.json(
-      { error: error.message, code: error.code },
+      { error: message, code },
       { status: statusCode }
     );
   }
 
-  return NextResponse.json({ data: data ?? [] });
+  return NextResponse.json<CustomersListResponse>({
+    data: customers.data ?? [],
+    summary: { activeCount, inactiveCount },
+  });
 }
 
 export async function POST(request: NextRequest) {
-  let body: Record<string, unknown>;
+  let body: unknown;
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim() : "";
-  const plan =
-    typeof body.plan === "string" && VALID_PLANS.has(body.plan)
-      ? body.plan
-      : "Starter";
-  const spent = Math.max(0, Math.round(Number(body.spent) || 0));
-  const active = typeof body.active === "boolean" ? body.active : true;
-
-  if (!name || !email) {
-    return NextResponse.json(
-      { error: "name and email are required" },
-      { status: 400 }
-    );
+  const parsed = parseCustomerInput(body);
+  if ("error" in parsed) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
   const id = `CUS-${String(Date.now()).slice(-4)}`;
@@ -76,7 +84,7 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("customers")
-    .insert({ id, name, email, plan, spent, joined, active })
+    .insert({ id, joined, ...parsed.customer })
     .select("id, name, email, plan, spent, joined, active")
     .single();
 

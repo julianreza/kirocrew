@@ -7,6 +7,7 @@ import { cn } from "cn";
 import {
   CUSTOMERS,
   type CustomerRecord,
+  type CustomersListResponse,
   formatCurrency,
   type OrderRecord,
   type OrdersListResponse,
@@ -421,44 +422,116 @@ export function OrdersTableSection({
   );
 }
 
+const CUSTOMER_PLAN_FILTERS = ["Enterprise", "Growth", "Starter"] as const;
+
 export function CustomersView({
   searchQuery,
   customers = CUSTOMERS,
   onToggleActive,
   onDeleteCustomer,
+  useApiSummary = false,
 }: {
   searchQuery: string;
   customers?: CustomerRecord[];
-  onToggleActive?: (id: string, active: boolean) => void;
-  onDeleteCustomer?: (id: string) => void;
+  onToggleActive?: (id: string, active: boolean) => void | Promise<void>;
+  onDeleteCustomer?: (id: string) => void | Promise<void>;
+  useApiSummary?: boolean;
 }) {
+  const [planFilter, setPlanFilter] = React.useState("");
+  const [inactiveOnly, setInactiveOnly] = React.useState(false);
+  const [pendingChanges, setPendingChanges] = React.useState(0);
+  const [inactiveCount, setInactiveCount] = React.useState<number | null>(null);
+  const localInactiveCount = customers.filter((customer) => !customer.active).length;
+
+  React.useEffect(() => {
+    if (!useApiSummary || pendingChanges > 0) return;
+    const controller = new AbortController();
+
+    async function refreshInactiveCount() {
+      try {
+        const response = await fetch("/api/customers", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Customers summary unavailable");
+        const payload: CustomersListResponse = await response.json();
+        const count = payload?.summary?.inactiveCount;
+        if (!Number.isSafeInteger(count) || count < 0) {
+          throw new Error("Invalid inactive customer count");
+        }
+        if (!controller.signal.aborted) setInactiveCount(count);
+      } catch {
+        if (!controller.signal.aborted) setInactiveCount(null);
+      }
+    }
+
+    void refreshInactiveCount();
+    return () => controller.abort();
+  }, [customers, pendingChanges, useApiSummary]);
+
+  async function trackCustomerChange(change: () => void | Promise<void>) {
+    setPendingChanges((count) => count + 1);
+    try {
+      await change();
+    } finally {
+      setPendingChanges((count) => count - 1);
+    }
+  }
+
   const filteredCustomers = React.useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) {
-      return customers;
-    }
-    return customers.filter(
-      (customer) =>
+    return customers.filter((customer) => {
+      if (planFilter && customer.plan !== planFilter) return false;
+      if (inactiveOnly && customer.active) return false;
+      return (
+        !query ||
         customer.name.toLowerCase().includes(query) ||
         customer.email.toLowerCase().includes(query) ||
         customer.plan.toLowerCase().includes(query)
-    );
-  }, [customers, searchQuery]);
+      );
+    });
+  }, [customers, searchQuery, planFilter, inactiveOnly]);
+  const badgeCount = useApiSummary ? inactiveCount ?? localInactiveCount : localInactiveCount;
 
-  if (filteredCustomers.length === 0) {
-    return (
-      <Card className="neu-raised rounded-3xl border-0 ring-0 py-12 text-center">
-        <CardContent className="flex flex-col items-center gap-1.5">
-          <p className="text-sm font-medium text-foreground">No matching customers</p>
-          <p className="text-xs text-muted-foreground">
-            Try searching by a different name, email, or plan tier.
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
+  const controls = (
+    <div className="flex flex-wrap items-center gap-3">
+      <label className="flex items-center gap-2 text-sm font-medium">
+        Plan
+        <select
+          className="neu-raised-sm h-8 rounded-xl px-2 text-sm"
+          value={planFilter}
+          onChange={(event) => setPlanFilter(event.target.value)}
+        >
+          <option value="">All plans</option>
+          {CUSTOMER_PLAN_FILTERS.map((plan) => (
+            <option key={plan} value={plan}>{plan}</option>
+          ))}
+        </select>
+      </label>
+      <Button
+        type="button"
+        variant={inactiveOnly ? "default" : "outline"}
+        size="sm"
+        aria-pressed={inactiveOnly}
+        onClick={() => setInactiveOnly((value) => !value)}
+      >
+        Inactive Only
+      </Button>
+      <Badge variant="outline" role="status" className="tabular-nums">
+        {badgeCount} inactive {badgeCount === 1 ? "customer" : "customers"}
+      </Badge>
+    </div>
+  );
+  const directory = filteredCustomers.length === 0 ? (
+    <Card className="neu-raised rounded-3xl border-0 ring-0 py-12 text-center">
+      <CardContent className="flex flex-col items-center gap-1.5">
+        <p className="text-sm font-medium text-foreground">No matching customers</p>
+        <p className="text-xs text-muted-foreground">
+          Try a different search or change the filters.
+        </p>
+      </CardContent>
+    </Card>
+  ) : (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
       {filteredCustomers.map((customer) => (
         <Card
@@ -500,7 +573,7 @@ export function CustomersView({
               {onDeleteCustomer && (
                 <button
                   type="button"
-                  onClick={() => onDeleteCustomer(customer.id)}
+                  onClick={() => void trackCustomerChange(() => onDeleteCustomer(customer.id))}
                   aria-label={`Delete customer ${customer.name}`}
                   title={`Delete ${customer.name}`}
                   className="neu-raised-sm neu-pressable inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:text-destructive cursor-pointer"
@@ -526,7 +599,7 @@ export function CustomersView({
               {onToggleActive ? (
                 <button
                   type="button"
-                  onClick={() => onToggleActive(customer.id, !customer.active)}
+                  onClick={() => void trackCustomerChange(() => onToggleActive(customer.id, !customer.active))}
                   aria-label={`Toggle ${customer.name} status`}
                   title="Click to toggle Active / Inactive"
                   className={cn(
@@ -568,6 +641,8 @@ export function CustomersView({
       ))}
     </div>
   );
+
+  return <div className="space-y-4">{controls}{directory}</div>;
 }
 
 interface NotificationToggleProps {
