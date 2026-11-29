@@ -133,4 +133,37 @@ describe("reportServerError", () => {
     assert.equal(embed.embeds[0].timestamp, "2026-11-29T14:00:00.000Z");
     assert.ok(embed.embeds[0].fields.some((f) => f.name === "Error Code"));
   });
+
+  it("supports client-error source payloads cleanly", async () => {
+    const bodies: string[] = [];
+    const mockFetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+      bodies.push(String(init?.body ?? ""));
+      return new Response(null, { status: 204 });
+    }) as unknown as typeof fetch;
+
+    const result = await reportServerError(
+      {
+        message: "Cannot read properties of undefined (reading 'status')",
+        method: "CLIENT",
+        path: "/?tab=orders",
+        routePath: "/",
+        routeType: "error-boundary",
+        statusCode: 500,
+        source: "client-error",
+      },
+      {
+        env: {
+          DISCORD_ERROR_WEBHOOK_URL: "https://discord.com/api/webhooks/test/token",
+        },
+        fetchImpl: mockFetch,
+      }
+    );
+
+    assert.equal(result.skipped, false);
+    assert.equal(result.discord, "sent");
+    assert.equal(bodies.length, 1);
+    const parsed = JSON.parse(bodies[0]);
+    assert.equal(parsed.embeds[0].footer.text, "Source: client-error");
+    assert.match(parsed.embeds[0].title, /CLIENT \//);
+  });
 });
