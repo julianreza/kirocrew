@@ -73,6 +73,7 @@ Buka sidebar kiri **Bots** di Kiro Crew Web Dashboard dan buat 3 bot berikut den
 > **Catatan:** Skenario Flagged Orders sebelumnya sudah ter-merge ke `main` di PR #1. Demo terbaru menggunakan **GitHub Issue #16** (`https://github.com/julianreza/kirocrew/issues/16` — *Customers Plan & Inactive Filters + Inactive Count Badge + strict `POST /api/customers` validation*).
 
 ### Pre-Demo (Dilakukan H-1 / 15 menit sebelum acara)
+- Untuk alert error, periksa environment Vercel: `DISCORD_ERROR_WEBHOOK_URL` harus menuju `#ci-health` dan `GITHUB_ERROR_TOKEN` harus punya izin membuat issue. Lihat [env.example](../../env.example). Koneksi bot Discord terpisah dari webhook ini. Uji kedua tujuan sebelum demo; pengiriman dapat gagal atau dilewati.
 - **Ke `CI & Dependency Bot` (`#ci-health`):**
   > `Baca PLAYBOOK.md terbaru. Jalankan full repo health check (tsc, lint, build), audit package.json, dan live production 5xx probe ke https://kirocrew.vercel.app. Update Repo Health Dashboard kamu.`
 - **Ke `Issue Triage Bot` (`#issue-triage`):**

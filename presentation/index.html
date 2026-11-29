@@ -1708,7 +1708,7 @@
         ],
         8: [
           'Kenapa kita pisah jadi 3 Kiro Bots? Karena ritme kerja & izinnya berbeda: Orchestrator Bot (#delivery, Conductor), Issue Triage Bot (#issue-triage, strictly trust_reads / read-only), dan CI & Dependency Bot (#ci-health, build/lint + live 5xx probe).',
-          'Di Discord, PR juga dipisah ke #pull-requests dan bisa di-review otomatis via 0-Token PR Watcher + Code Review Sage v2.0. Error 500 server (instrumentation.ts) & UI crash (app/error.tsx) di Vercel juga otomatis melapor ke #ci-health dan GitHub Issue.'
+          '0-Token PR Watcher membuka sesi Tech Lead read-only; Code Review Sage adalah jalur review terpisah. Error 500 server dan UI crash dapat dilaporkan ke Discord dan GitHub Issue jika webhook dan token dikonfigurasi; pengiriman juga bisa gagal atau dilewati.'
         ],
         9: [
           'Sekarang setelah kenal 3 Bots & 6 Workers, lihat cara mereka bekerja sebagai Agent Graph hidup!',
