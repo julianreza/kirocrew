@@ -688,6 +688,7 @@ export function AdminShell() {
             <CustomersView
               searchQuery={searchQuery}
               customers={customers}
+              useApiSummary={dbMode === "supabase"}
               onToggleActive={handleToggleCustomerActive}
               onDeleteCustomer={handleDeleteCustomer}
             />

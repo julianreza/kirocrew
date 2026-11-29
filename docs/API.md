@@ -41,3 +41,33 @@ A successful request returns HTTP 201 with `data` (the created order record), `c
 ## Orders Directory
 
 Select **Flagged Only** to show only flagged orders that match the active search. Select it again to restore **All** statuses. The badge beside the directory title shows the total flagged count across filters and searches. It refreshes after order status changes or deletions, including when returning from Overview. Until the directory receives a valid summary, the badge counts flagged orders from the loaded rows.
+
+# Customers API
+
+## GET /api/customers
+
+Returns HTTP 200 with `data` sorted by spent in descending order and
+`summary: { activeCount, inactiveCount }`. Both counts cover all customers
+visible to the caller, regardless of the filters applied to `data`.
+
+| Query parameter | Effect |
+| --- | --- |
+| `q` | Searches names, email addresses, and plans case-insensitively. |
+| `plan` | Matches `Enterprise`, `Growth`, or `Starter` exactly. |
+| `active` | Matches active customers with `true` or inactive customers with `false`. |
+
+Filters are optional and combine with one another. Invalid `plan` or `active`
+values return HTTP 400.
+
+## POST /api/customers
+
+Send a JSON object with a nonempty `name` and a valid `email`. The optional
+`spent` field defaults to zero and must be a finite, non-negative JSON number.
+Its rounded value must fit a signed 32-bit integer. Invalid input returns
+HTTP 400 with an `error` message. Success returns HTTP 201 with `data` and
+`activity`.
+
+## Customers Directory
+
+Use **Plan** and **Inactive Only** together with search. The inactive badge
+shows the total across filters and refreshes after a status change or deletion.

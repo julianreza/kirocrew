@@ -45,6 +45,11 @@ export interface CustomerRecord {
   active: boolean;
 }
 
+export interface CustomersListResponse {
+  data: CustomerRecord[];
+  summary: { activeCount: number; inactiveCount: number };
+}
+
 export interface ActivityItem {
   id: string;
   title: string;
