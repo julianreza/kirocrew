@@ -7,7 +7,7 @@ export interface ServerErrorPayload {
   statusCode?: number;
   code?: string;
   digest?: string;
-  source?: "onRequestError" | "api-handler";
+  source?: "onRequestError" | "api-handler" | "client-error";
 }
 
 export interface ReportServerErrorResult {
