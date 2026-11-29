@@ -74,3 +74,5 @@ See [`docs/API.md`](./docs/API.md) for detailed request/response contracts.
 `tech-lead`, `be-worker`, `fe-worker`, `integrator`, `qa-agent`, and `docs-agent`.
 
 Follow [`.kiro/bots/SETUP-DISCORD-AND-DEMO.md`](./.kiro/bots/SETUP-DISCORD-AND-DEMO.md) to connect Discord channels, sync custom agents to `~/.kiro/agents/`, and run the live demo.
+
+<!-- pr-watcher smoke test -->
