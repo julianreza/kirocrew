@@ -4,14 +4,13 @@ Panduan ini dibuat khusus untuk repo `/Users/rezajulian/Documents/kirocrew` (Nex
 
 ---
 
-## Step 0 — WAJIB: Buat Initial Git Commit Dulu!
-Saat ini branch `main` di repo ini belum memiliki commit (`No commits yet`). Fitur **isolated Git worktree** di Kiro Crew (`v0.12.0+`) membutuhkan minimal 1 commit di `main` agar bisa membuat worktree paralel untuk `be-worker` dan `fe-worker`.
+## Step 0 — Pastikan Repo & Branch `main` Up-to-Date
+Fitur **isolated Git worktree** di Kiro Crew (`v0.12.0+`) membutuhkan minimal 1 commit di `main` agar bisa membuat worktree paralel untuk `be-worker` dan `fe-worker` (repo ini sudah memiliki commit di `main` termasuk PR #1 & #2).
 
-Jalankan sekali di terminal:
+Sebelum demo, pastikan `main` bersih dan sinkron dengan remote:
 ```bash
 cd /Users/rezajulian/Documents/kirocrew
-git add .
-git commit -m "chore: initial admin dashboard & kiro crew agent configs"
+git checkout main && git pull origin main
 ```
 
 ---
@@ -71,28 +70,30 @@ Buka sidebar kiri **Bots** di Kiro Crew Web Dashboard dan buat 3 bot berikut den
 
 ## Step 4 — Cheat Sheet Prompt untuk Live Demo (35 Menit, Anti-Dead-Air)
 
+> **Catatan:** Skenario Flagged Orders sebelumnya sudah ter-merge ke `main` di PR #1. Demo terbaru menggunakan **GitHub Issue #4** (`https://github.com/julianreza/kirocrew/issues/4` — *Customers Plan & Inactive Filters + Inactive Count Badge + strict `POST /api/customers` validation*).
+
 ### Pre-Demo (Dilakukan H-1 / 15 menit sebelum acara)
 - **Ke `CI & Dependency Bot` (`#ci-health`):**
-  > `Jalankan full repo health check (tsc, lint, build) dan audit package.json. Update Repo Health Dashboard kamu.`
+  > `Baca PLAYBOOK.md terbaru. Jalankan full repo health check (tsc, lint, build), audit package.json, dan live production 5xx probe ke https://kirocrew.vercel.app. Update Repo Health Dashboard kamu.`
 - **Ke `Issue Triage Bot` (`#issue-triage`):**
-  > `Ada laporan dari tim ops: di halaman Orders dashboard, user belum bisa memfilter order berdasarkan status "Flagged" lewat API/UI sekaligus melihat jumlah total order yang di-flag dengan badge peringatan, dan endpoint POST/PATCH order belum memvalidasi amount <= 0. Tolong triage, cari file terdampak, dan kasih prioritas.`
+  > `Baca PLAYBOOK.md terbaru. Cek GitHub Issues terbuka di julianreza/kirocrew (termasuk Issue #4), triage file terdampak, kasih prioritas P0-P3, update Issue Triage Dashboard, dan kirim Triage Card ke #issue-triage.`
 
 ### Di Atas Panggung — Babak 1 (Menit 10–14)
-1. Tunjukkan 30 detik **Repo Health Dashboard** (`CI & Dependency Bot`) & 30 detik **Triage Dashboard** (`Issue Triage Bot`).
+1. Tunjukkan 30 detik **Repo Health Dashboard** (`CI & Dependency Bot`, termasuk status **Live Prod Endpoints** `HTTP 200`) & 30 detik **Triage Dashboard** (`Issue Triage Bot`, sudah menarik **GitHub Issue #4**).
 2. Dari HP lewat Discord `#delivery`, kirim ke **`Orchestrator Bot`**:
-   > `[mini] Tolong kerjakan tiket dari Issue Triage Bot: tambahkan validasi amount > 0 + summary count untuk status "Flagged" di endpoint Orders API (app/api/orders), dan tampilkan Filter "Flagged Only" + Flagged Alert Badge di Dashboard Orders UI (components/dashboard/data-section.tsx). Jalankan Tech Lead dulu untuk API contract & file ownership, lalu tunggu approval saya.`
+   > `[mini] Tolong kerjakan tiket dari Issue Triage Bot (GitHub Issue #4): tambahkan filter plan & active + summary activeCount/inactiveCount serta validasi email & spent >= 0 di Customers API (app/api/customers/route.ts), dan tampilkan filter Plan + toggle Inactive Only + Inactive Count Badge di Customers Directory UI (components/dashboard/data-section.tsx). Jalankan Tech Lead dulu untuk API contract & file ownership, lalu tunggu approval saya.`
 3. Tunggu ~30–60 detik → **Proposal Card** muncul di Discord & Dashboard → tunjukkan **Strict File Ownership** + **Command-Denied List / Sandbox** → balas dari HP:
    > `Approve, silakan jalankan be-worker dan fe-worker paralel.`
 
 ### Di Atas Panggung — Babak "Cooking Show" (Menit 14–22)
-- Biarkan `be-worker` + `fe-worker` bekerja paralel di background → pindah ke slide untuk menjelaskan arsitektur penuh (3 Kiro Bots, 6 Workers, Isolated Git Worktree, Tiered Models, Circuit Breaker max 2x retry).
+- Biarkan `be-worker` + `fe-worker` bekerja paralel di background → pindah ke slide untuk menjelaskan arsitektur penuh (3 Kiro Bots, 6 Workers, Isolated Git Worktree, Tiered Models, Circuit Breaker max 2x retry, dan Stage 6 Vercel Deploy Verification).
 
 ### Di Atas Panggung — Babak 2 (Menit 22–29)
-- Notifikasi Report Card masuk ke Discord `#delivery`!
+- Notifikasi **Report Card final** masuk ke Discord `#delivery` lengkap dengan link PR & **Vercel Preview Deploy Verdict (`PASS`)**!
 - Buka **Kiro Crew Web Dashboard** (zoom 125–150%) dan tunjukkan:
   1. Worktree terpisah `be-worker` & `fe-worker` yang digabung `integrator`.
-  2. Bukti tes nyata dari `qa-agent` (isolated context) & audit `tech-lead`.
-  3. Update otomatis `docs/API.md` & `CHANGELOG.md` dari `docs-agent`.
+  2. Bukti tes nyata (`bun test`, `tsc`, `lint`, `build`) dari `qa-agent` (isolated context) & audit `tech-lead`.
+  3. Update otomatis `docs/API.md` & `CHANGELOG.md` dari `docs-agent` + PR + Vercel Preview URL.
   4. **Living Dashboard** `Orchestrator Bot` yang ikut ter-update.
 
 ### Plan B (Jika Wi-Fi Venue Bermasalah)

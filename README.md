@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kiro Crew Admin Dashboard
 
-## Getting Started
+Next.js 16 + React 19 + Tailwind CSS v4 + Supabase + Bun Admin Dashboard equipped with a **3-Bot + 6-Custom-Agent** Kiro Crew delivery setup.
 
-First, run the development server:
+- **Production:** https://kirocrew.vercel.app
+- **API Docs:** [`docs/API.md`](./docs/API.md)
+- **Changelog:** [`CHANGELOG.md`](./CHANGELOG.md)
+- **Kiro Crew & Discord Runbook:** [`.kiro/bots/SETUP-DISCORD-AND-DEMO.md`](./.kiro/bots/SETUP-DISCORD-AND-DEMO.md)
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router) & React 19
+- **Styling & UI:** Tailwind CSS v4 + shadcn/ui (`@base-ui/react`, `lucide-react`)
+- **Database:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) — schema in [`supabase/schema.sql`](./supabase/schema.sql)
+- **Runtime & Package Manager:** Bun (`bun@1.4.4`)
+
+---
+
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   bun install
+   ```
+2. Copy environment variables and fill in your Supabase project credentials:
+   ```bash
+   cp env.example .env.local
+   ```
+3. Apply [`supabase/schema.sql`](./supabase/schema.sql) to your Supabase database.
+4. Start the development server:
+   ```bash
+   bun dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Verification Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun test              # Run unit & config baseline tests
+bunx tsc --noEmit     # TypeScript typecheck
+bun run lint          # ESLint
+bun run build         # Production Next.js build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## API Endpoints
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Methods | Purpose |
+| --- | --- | --- |
+| `/api/dashboard` | `GET` | Overview metrics, series, quotas, and recent activity |
+| `/api/orders` | `GET`, `POST` | List/filter orders (with `summary.flaggedCount`) & create orders |
+| `/api/orders/[id]` | `PATCH`, `DELETE` | Update order status/fields or delete an order |
+| `/api/customers` | `GET`, `POST` | Search/list customers & create customers |
+| `/api/customers/[id]` | `PATCH`, `DELETE` | Update customer fields/active status or delete a customer |
+| `/api/settings` | `GET`, `PUT` | Read and update workspace settings |
 
-## Learn More
+See [`docs/API.md`](./docs/API.md) for detailed request/response contracts.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Kiro Crew Setup (3 Bots + 6 Custom Agents)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3 Bots ([`.kiro/bots/`](./.kiro/bots))
+1. **`Orchestrator Bot`** ([`orchestrator-bot.md`](./.kiro/bots/orchestrator-bot.md)) — Conductor orchestrating Tech Lead → Approval Gate → Parallel FE/BE worktrees → Integrator → Isolated QA/Review → Docs, PR & Vercel deploy verification.
+2. **`Issue Triage Bot`** ([`issue-triage-bot.md`](./.kiro/bots/issue-triage-bot.md)) — Strictly read-only intake from GitHub Issues (`gh issue list`), Discord `#issue-triage`, and production `5xx` alerts; scores `P0`–`P3` and hands off to `Orchestrator Bot`.
+3. **`CI & Dependency Bot`** ([`ci-dependency-bot.md`](./.kiro/bots/ci-dependency-bot.md)) — Runs `tsc`/`lint`/`build`, dependency audits, and read-only live production `5xx` probes against `https://kirocrew.vercel.app`, handing off incidents to `Issue Triage Bot`.
 
-## Deploy on Vercel
+### 6 Custom Agents ([`.kiro/agents/`](./.kiro/agents))
+`tech-lead`, `be-worker`, `fe-worker`, `integrator`, `qa-agent`, and `docs-agent`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Follow [`.kiro/bots/SETUP-DISCORD-AND-DEMO.md`](./.kiro/bots/SETUP-DISCORD-AND-DEMO.md) to connect Discord channels, sync custom agents to `~/.kiro/agents/`, and run the live demo.

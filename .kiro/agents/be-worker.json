@@ -2,7 +2,7 @@
   "name": "be-worker",
   "description": "Parallel Backend Worker specializing in Next.js 16 App Router API routes, Supabase server queries, input validation, and backend unit tests inside an isolated Git worktree.",
   "model": "gpt-6-luna[low]",
-  "tools": ["fs_read", "fs_write", "execute_bash", "code", "grep", "glob", "report", "@kirocrew-work"],
+  "tools": ["fs_read", "fs_write", "execute_bash", "code", "grep", "glob", "report"],
   "resources": [
     "file://AGENTS.md",
     "file://package.json",
