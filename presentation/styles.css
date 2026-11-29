@@ -662,7 +662,7 @@ body.theme-light {
   align-items: center;
   text-align: center;
   gap: 26px;
-  max-width: 1320px;
+  max-width: 1520px;
   margin: auto;
   position: relative;
   z-index: 2;
@@ -694,9 +694,9 @@ body.theme-light {
 }
 
 .cover-title {
-  font-size: 86px;
+  font-size: 74px;
   font-weight: 800;
-  line-height: 1.07;
+  line-height: 1.08;
   letter-spacing: -0.035em;
   color: var(--bri-white);
 }
@@ -706,11 +706,16 @@ body.theme-light {
 }
 
 .cover-subtitle {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 500;
   line-height: 1.44;
-  color: var(--bri-soft);
-  max-width: 1040px;
+  color: #E6F0FC;
+  max-width: 1080px;
+}
+
+.cover-subtitle strong {
+  color: var(--bri-white);
+  font-weight: 700;
 }
 
 .cover-chips {
