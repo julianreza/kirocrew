@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { reportServerError } from "@/lib/report-server-error";
 
 export async function GET() {
   const supabase = await createClient();
@@ -12,9 +13,20 @@ export async function GET() {
     .maybeSingle();
 
   if (error) {
+    const statusCode = error.code === "PGRST205" ? 503 : 500;
+    await reportServerError({
+      message: error.message,
+      code: error.code,
+      method: "GET",
+      path: "/api/settings",
+      routePath: "/api/settings",
+      routeType: "route",
+      statusCode,
+      source: "api-handler",
+    });
     return NextResponse.json(
       { error: error.message, code: error.code },
-      { status: error.code === "PGRST205" ? 503 : 500 }
+      { status: statusCode }
     );
   }
 
@@ -72,9 +84,20 @@ export async function PUT(request: NextRequest) {
     .single();
 
   if (error) {
+    const statusCode = error.code === "PGRST205" ? 503 : 500;
+    await reportServerError({
+      message: error.message,
+      code: error.code,
+      method: "PUT",
+      path: "/api/settings",
+      routePath: "/api/settings",
+      routeType: "route",
+      statusCode,
+      source: "api-handler",
+    });
     return NextResponse.json(
       { error: error.message, code: error.code },
-      { status: error.code === "PGRST205" ? 503 : 500 }
+      { status: statusCode }
     );
   }
 

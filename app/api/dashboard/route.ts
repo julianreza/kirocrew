@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { reportServerError } from "@/lib/report-server-error";
 
 export async function GET() {
   try {
@@ -38,6 +39,17 @@ export async function GET() {
     if (firstError) {
       const missingTable =
         firstError.code === "42P01" || firstError.code === "PGRST205";
+      const statusCode = missingTable ? 503 : 500;
+      await reportServerError({
+        message: firstError.message,
+        code: firstError.code,
+        method: "GET",
+        path: "/api/dashboard",
+        routePath: "/api/dashboard",
+        routeType: "route",
+        statusCode,
+        source: "api-handler",
+      });
       return NextResponse.json(
         {
           connected: false,
@@ -47,7 +59,7 @@ export async function GET() {
             ? "Run supabase/schema.sql in Supabase SQL Editor."
             : undefined,
         },
-        { status: missingTable ? 503 : 500 }
+        { status: statusCode }
       );
     }
 
@@ -67,10 +79,21 @@ export async function GET() {
         : null,
     });
   } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Supabase request failed";
+    await reportServerError({
+      message,
+      method: "GET",
+      path: "/api/dashboard",
+      routePath: "/api/dashboard",
+      routeType: "route",
+      statusCode: 500,
+      source: "api-handler",
+    });
     return NextResponse.json(
       {
         connected: false,
-        error: err instanceof Error ? err.message : "Supabase request failed",
+        error: message,
       },
       { status: 500 }
     );

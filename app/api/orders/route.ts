@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { reportServerError } from "@/lib/report-server-error";
 import type { OrdersListResponse, OrderStatus } from "@/lib/dashboard-data";
 
 const MAX_ORDER_AMOUNT = 2_147_483_647;
@@ -41,13 +42,34 @@ export async function GET(request: NextRequest) {
   ]);
   const error = orders.error ?? flagged.error;
   if (error) {
+    const statusCode = error.code === "PGRST205" ? 503 : 500;
+    await reportServerError({
+      message: error.message,
+      code: error.code,
+      method: "GET",
+      path: request.nextUrl.pathname + request.nextUrl.search,
+      routePath: "/api/orders",
+      routeType: "route",
+      statusCode,
+      source: "api-handler",
+    });
     return NextResponse.json(
       { error: error.message, code: error.code },
-      { status: error.code === "PGRST205" ? 503 : 500 }
+      { status: statusCode }
     );
   }
 
   if (flagged.count === null) {
+    await reportServerError({
+      message: "Flagged order count unavailable",
+      code: "COUNT_UNAVAILABLE",
+      method: "GET",
+      path: request.nextUrl.pathname + request.nextUrl.search,
+      routePath: "/api/orders",
+      routeType: "route",
+      statusCode: 500,
+      source: "api-handler",
+    });
     return NextResponse.json(
       { error: "Flagged order count unavailable", code: "COUNT_UNAVAILABLE" },
       { status: 500 }
@@ -114,9 +136,20 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (error) {
+    const statusCode = error.code === "PGRST205" ? 503 : 500;
+    await reportServerError({
+      message: error.message,
+      code: error.code,
+      method: "POST",
+      path: "/api/orders",
+      routePath: "/api/orders",
+      routeType: "route",
+      statusCode,
+      source: "api-handler",
+    });
     return NextResponse.json(
       { error: error.message, code: error.code },
-      { status: error.code === "PGRST205" ? 503 : 500 }
+      { status: statusCode }
     );
   }
 
