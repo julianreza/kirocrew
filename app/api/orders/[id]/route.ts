@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { reportServerError } from "@/lib/report-server-error";
 import type { OrderStatus } from "@/lib/dashboard-data";
 
 const VALID_STATUSES = new Set<OrderStatus>([
@@ -38,9 +39,20 @@ export async function PATCH(
     .maybeSingle();
 
   if (error) {
+    const statusCode = error.code === "PGRST205" ? 503 : 500;
+    await reportServerError({
+      message: error.message,
+      code: error.code,
+      method: "PATCH",
+      path: `/api/orders/${id}`,
+      routePath: "/api/orders/[id]",
+      routeType: "route",
+      statusCode,
+      source: "api-handler",
+    });
     return NextResponse.json(
       { error: error.message, code: error.code },
-      { status: error.code === "PGRST205" ? 503 : 500 }
+      { status: statusCode }
     );
   }
 
@@ -61,9 +73,20 @@ export async function DELETE(
   const { error } = await supabase.from("orders").delete().eq("id", id);
 
   if (error) {
+    const statusCode = error.code === "PGRST205" ? 503 : 500;
+    await reportServerError({
+      message: error.message,
+      code: error.code,
+      method: "DELETE",
+      path: `/api/orders/${id}`,
+      routePath: "/api/orders/[id]",
+      routeType: "route",
+      statusCode,
+      source: "api-handler",
+    });
     return NextResponse.json(
       { error: error.message, code: error.code },
-      { status: error.code === "PGRST205" ? 503 : 500 }
+      { status: statusCode }
     );
   }
 
