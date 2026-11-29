@@ -42,81 +42,81 @@
   var PIPELINE_STEPS = [
     {
       step: 1,
-      shortLabel: '1. Tech Lead Contract',
-      stageCode: 'STAGE 01 / 06',
-      title: 'Tech Lead Contract & Strict File Ownership Gate',
-      agent: 'tech-lead (Phase A)',
-      model: 'gpt-6.2-astra[high]',
+      shortLabel: '1. Rencana',
+      stageCode: 'TAHAP 01 / 06',
+      title: 'Rencana & Pembagian File (Tech Lead)',
+      agent: 'tech-lead',
+      model: 'Model Pintar',
       summary:
-        'Membaca tiket dari Discord #delivery / Issue Triage Bot, lalu mengunci kontrak TypeScript bersama di lib/contracts/ (atau lib/dashboard-data.ts) sebelum ada satu baris kode FE/BE yang ditulis.',
+        'Menyamakan format data API & membagi area file FE dan BE sebelum coding dimulai.',
       guardrail:
-        'Strict File Ownership: be-worker dikunci hanya di app/api/** & lib/supabase/**; fe-worker dikunci hanya di components/** & app/page.tsx. Mencegah tabrakan merge 100%.',
-      artifacts: 'lib/contracts/orders.ts • Proposal Card • Acceptance Criteria'
+        'Batas file jelas: BE hanya ubah app/api/**, FE hanya ubah components/**.',
+      artifacts: 'Kontrak data • Rencana kerja'
     },
     {
       step: 2,
-      shortLabel: '2. Human Approval Gate',
-      stageCode: 'STAGE 02 / 06',
-      title: 'Human-in-the-Loop Proposal Card & Sandbox Gate',
-      agent: 'Orchestrator Bot (Conductor Mode)',
-      model: 'Developer = Final Approver',
+      shortLabel: '2. Izin',
+      stageCode: 'TAHAP 02 / 06',
+      title: 'Menunggu Persetujuan Manusia',
+      agent: 'Orchestrator Bot',
+      model: 'Keputusan Manusia',
       summary:
-        'Orchestrator Bot mengirim Proposal Card ke Discord #delivery berisi ringkasan API contract, pembagian file ownership, serta command-denied list, lalu WAJIB BERHENTI menunggu keputusan manusia.',
+        'Bot mengirim rencana kerja ke Discord, lalu berhenti menunggu balasan "Approve".',
       guardrail:
-        'Tidak ada worker paralel yang di-spawn sebelum developer membalas "Approve" dari HP/Discord. Command destruktif (git push origin main, rm -rf) diblokir di sandbox.',
-      artifacts: 'Discord #delivery Proposal Card • Balasan "Approve" dari Developer'
+        'Coding paralel belum jalan sebelum diizinkan • dilarang push langsung ke main.',
+      artifacts: 'Rencana di Discord • Balasan "Approve"'
     },
     {
       step: 3,
-      shortLabel: '3. Parallel BE + FE Worktrees',
-      stageCode: 'STAGE 03 / 06',
-      title: 'Parallel Fan-Out Execution di Isolated Git Worktrees',
-      agent: 'be-worker + fe-worker (Paralel)',
-      model: 'gpt-6-luna[low] (Fast & Economical)',
+      shortLabel: '3. FE + BE',
+      stageCode: 'TAHAP 03 / 06',
+      title: 'Tim Backend & Frontend Kerja Paralel',
+      agent: 'be-worker + fe-worker',
+      model: 'Model Hemat',
       summary:
-        'Begitu di-Approve, Orchestrator Bot men-spawn be-worker (validasi amount > 0 & summary Flagged di app/api/orders) dan fe-worker (Filter Flagged & Alert Badge di UI) secara bersamaan.',
+        'Tim BE (API & validasi) dan FE (tampilan & filter) bekerja bersamaan di folder terpisah.',
       guardrail:
-        'Masing-masing worker bekerja di Git worktree & branch terpisah dengan konteks bersih. Keduanya mengimpor tipe yang sama dari kontrak Tech Lead sehingga API & UI selalu sinkron.',
-      artifacts: 'worktree/be-orders-flagged • worktree/fe-orders-flagged • bun test'
+        'Tiap pekerja punya folder & chat bersih • sinkron lewat format data yang sama.',
+      artifacts: 'Folder kerja BE • Folder kerja FE'
     },
     {
       step: 4,
-      shortLabel: '4. Integrator Build Gate',
-      stageCode: 'STAGE 04 / 06',
-      title: 'Integrator Branch Merge & Static Build Gate',
+      shortLabel: '4. Gabung',
+      stageCode: 'TAHAP 04 / 06',
+      title: 'Gabung Kode & Cek Build',
       agent: 'integrator',
-      model: 'gpt-6.2-sol[medium] (Balanced Tier)',
+      model: 'Model Sedang',
       summary:
-        'Menggabungkan branch hasil kerja be-worker dan fe-worker ke satu branch transisi integration/<feature-slug> tanpa menyentuh branch main, lalu memverifikasi kompilasi proyek.',
+        'Menggabungkan hasil kerja FE + BE ke branch sementara lalu mengecek build proyek.',
       guardrail:
-        'Wajib lulus tiga gerbang statis Bun: bunx tsc --noEmit (TypeScript), bun run lint (ESLint), dan bun run build (Next.js 16 production build) sebelum QA dimulai.',
-      artifacts: 'Branch integration/orders-flagged-filter • BUILD_GATE: PASS'
+        'Wajib lulus cek tipe (tsc), aturan kode (lint), & produksi (next build).',
+      artifacts: 'Branch integrasi • Build Sukses'
     },
     {
       step: 5,
-      shortLabel: '5. Isolated QA + Review (Max 2x Retry)',
-      stageCode: 'STAGE 05 / 06',
-      title: 'Judge-and-Verify (Isolated Context) & Max 2x Retry Circuit Breaker',
-      agent: 'qa-agent + tech-lead (Phase B)',
-      model: 'gpt-6.2-astra[high] (Isolated Sessions)',
+      shortLabel: '5. Cek QA',
+      stageCode: 'TAHAP 05 / 06',
+      title: 'Uji QA & Review Terpisah (Maks 2×)',
+      agent: 'qa-agent + tech-lead',
+      model: 'Model Pintar',
       summary:
-        'qa-agent menjalankan tes regresi & kontrak API sementara tech-lead (Phase B) mengaudit git diff secara read-only. Keduanya berjalan di sesi terisolasi tanpa mewarisi bias chat FE/BE.',
+        'Tim penguji bekerja di sesi baru tanpa ikut menulis kode, agar hasilnya benar-benar objektif.',
       guardrail:
-        'Bounded Circuit Breaker: Jika FAIL, Orchestrator hanya me-redispatch worker yang salah maksimal 2x retry. Jika gagal ke-2 kalinya, bot wajib STOP dan eskalasi ke manusia.',
-      artifacts: 'bun test Evidence • Security & Diff Verdict: PASS (Retry 0/2)'
+        'Kalau gagal → diperbaiki otomatis maks 2×, lalu berhenti & lapor ke manusia.',
+      artifacts: 'Hasil tes otomatis • Review Lulus'
     },
     {
       step: 6,
-      shortLabel: '6. Auto-Docs & Report Card',
-      stageCode: 'STAGE 06 / 06',
-      title: 'Automated Documentation, Living Dashboard & Report Card',
-      agent: 'docs-agent -> Orchestrator Bot',
-      model: 'gpt-6-luna[low] + Persistent Memory',
+      shortLabel: '6. PR & Deploy',
+      stageCode: 'TAHAP 06 / 06',
+      title: 'Dokumentasi, PR & Cek Deploy Vercel',
+      agent: 'docs-agent → Orchestrator',
+      model: 'Model Hemat',
       summary:
-        'Setelah QA & Review PASS, docs-agent otomatis memperbarui docs/API.md, CHANGELOG.md, dan ringkasan PR. Orchestrator Bot memperbarui Living Dashboard serta memori pelajaran repo.',
+        'Update dokumentasi, buka Pull Request, lalu pantau deploy Vercel sampai sukses.',
       guardrail:
-        'Zero Auto-Push ke main: Semua perubahan berhenti dengan aman di branch integration/<feature-slug> siap di-review dan di-merge oleh engineer melalui Report Card di Discord.',
-      artifacts: 'docs/API.md • CHANGELOG.md • Living Dashboard • Discord Report Card'
+        'Tidak pernah push langsung ke main — izin merge tetap di tangan manusia.',
+      artifacts: 'Pull Request • Deploy Vercel: Sukses'
     }
   ];
 
@@ -300,16 +300,16 @@
       '      <rect x="14" y="12" width="244" height="48" rx="14" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1.2"/>',
       '    </g>',
       '    <circle cx="30" cy="27" r="4" fill="#0857C3"/>',
-      '    <text x="40" y="30" fill="#0857C3" font-size="10" font-weight="800" letter-spacing="0.9">1. CHANNELS (REMOTE)</text>',
-      '    <text x="30" y="48" fill="#0F172A" font-size="12.5" font-weight="800">Discord Server &amp; Approver</text>',
+      '    <text x="40" y="30" fill="#0857C3" font-size="10" font-weight="800" letter-spacing="0.9">1. KENDALI JARAK JAUH</text>',
+      '    <text x="30" y="48" fill="#0F172A" font-size="12.5" font-weight="800">Discord &amp; Pemberi Izin</text>',
 
       '    <!-- Developer Approver Neumorphic Pill Card -->',
       '    <g class="kiro-svg-card" transform="translate(16, 72)">',
       '      <rect x="0" y="0" width="240" height="46" rx="13" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1.2" filter="url(#neu-raised-svg)"/>',
       '      <circle cx="24" cy="23" r="13" fill="#E2ECF9" stroke="#FFFFFF" stroke-width="1"/>',
       '      <text x="24" y="27" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="800">DEV</text>',
-      '      <text x="46" y="20" fill="#0F172A" font-size="11.5" font-weight="800">Engineer / Final Approver</text>',
-      '      <text x="46" y="35" fill="#0857C3" font-size="10" font-weight="600">Kirim Brief • Balas &quot;Approve&quot;</text>',
+      '      <text x="46" y="20" fill="#0F172A" font-size="11.5" font-weight="800">Developer Approver</text>',
+      '      <text x="46" y="35" fill="#0857C3" font-size="10" font-weight="600">Brief • &quot;Approve&quot;</text>',
       '    </g>',
 
       '    <!-- Channel 1: #delivery -->',
@@ -319,19 +319,19 @@
       '      <text x="59" y="29" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">#delivery</text>',
       '      <rect x="112" y="14" width="114" height="22" rx="8" fill="#E2ECF9"/>',
       '      <text x="169" y="29" text-anchor="middle" fill="#307FE2" font-size="9.5" font-weight="700">On-Demand</text>',
-      '      <text x="14" y="53" fill="#0F172A" font-size="11.5" font-weight="800">Trigger Fitur &amp; Approval Gate</text>',
-      '      <text x="14" y="70" fill="#0857C3" font-size="10" font-weight="600">Proposal Card • Report Card PR</text>',
+      '      <text x="14" y="53" fill="#0F172A" font-size="11.5" font-weight="800">Trigger &amp; Approval</text>',
+      '      <text x="14" y="70" fill="#0857C3" font-size="10" font-weight="600">Proposal &amp; Report Card</text>',
       '    </g>',
 
-      '    <!-- Channel 2: #issue-triage -->',
+      '    <!-- Channel 2: #triage -->',
       '    <g class="kiro-svg-card" transform="translate(16, 232)">',
       '      <rect x="0" y="0" width="240" height="86" rx="14" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1.2" filter="url(#neu-raised-svg)"/>',
-      '      <rect x="14" y="14" width="110" height="22" rx="8" fill="#E2ECF9" stroke="#FFFFFF" stroke-width="1"/>',
-      '      <text x="69" y="29" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">#issue-triage</text>',
-      '      <rect x="132" y="14" width="94" height="22" rx="8" fill="#E2ECF9"/>',
-      '      <text x="179" y="29" text-anchor="middle" fill="#307FE2" font-size="9.5" font-weight="700">Heartbeat</text>',
-      '      <text x="14" y="53" fill="#0F172A" font-size="11.5" font-weight="800">Intake Bug &amp; Investigasi Isu</text>',
-      '      <text x="14" y="70" fill="#0857C3" font-size="10" font-weight="600">Cek Duplikat • Skoring P0–P3</text>',
+      '      <rect x="14" y="14" width="90" height="22" rx="8" fill="#E2ECF9" stroke="#FFFFFF" stroke-width="1"/>',
+      '      <text x="59" y="29" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">#triage</text>',
+      '      <rect x="112" y="14" width="114" height="22" rx="8" fill="#E2ECF9"/>',
+      '      <text x="169" y="29" text-anchor="middle" fill="#307FE2" font-size="9.5" font-weight="700">Read-Only</text>',
+      '      <text x="14" y="53" fill="#0F172A" font-size="11.5" font-weight="800">Bug &amp; Issue Intake</text>',
+      '      <text x="14" y="70" fill="#0857C3" font-size="10" font-weight="600">Root Cause • P0–P3</text>',
       '    </g>',
 
       '    <!-- Channel 3: #ci-health -->',
@@ -340,9 +340,9 @@
       '      <rect x="14" y="14" width="98" height="22" rx="8" fill="#E2ECF9" stroke="#FFFFFF" stroke-width="1"/>',
       '      <text x="63" y="29" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">#ci-health</text>',
       '      <rect x="120" y="14" width="106" height="22" rx="8" fill="#E2ECF9"/>',
-      '      <text x="173" y="29" text-anchor="middle" fill="#307FE2" font-size="9.5" font-weight="700">Cron 08:00</text>',
-      '      <text x="14" y="53" fill="#0F172A" font-size="11.5" font-weight="800">Proactive Build &amp; CVE Alert</text>',
-      '      <text x="14" y="70" fill="#0857C3" font-size="10" font-weight="600">Morning Digest • Zero Spam</text>',
+      '      <text x="173" y="29" text-anchor="middle" fill="#307FE2" font-size="9.5" font-weight="700">Cron</text>',
+      '      <text x="14" y="53" fill="#0F172A" font-size="11.5" font-weight="800">Build &amp; CVE Alert</text>',
+      '      <text x="14" y="70" fill="#0857C3" font-size="10" font-weight="600">Repo Health • Zero Spam</text>',
       '    </g>',
       '  </g>',
 
@@ -369,8 +369,8 @@
       '      <rect x="14" y="12" width="348" height="48" rx="14" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1.2"/>',
       '    </g>',
       '    <circle cx="30" cy="27" r="4" fill="#0857C3"/>',
-      '    <text x="40" y="30" fill="#0857C3" font-size="10" font-weight="800" letter-spacing="0.9">2. FRONT DESK — 3 PERSISTENT KIRO BOTS</text>',
-      '    <text x="30" y="48" fill="#0F172A" font-size="12.5" font-weight="800">Ongoing Ownership • Memory • Living Dashboard</text>',
+      '    <text x="40" y="30" fill="#0857C3" font-size="10" font-weight="800" letter-spacing="0.9">2. KOORDINATOR — 3 BOT UTAMA</text>',
+      '    <text x="30" y="48" fill="#0F172A" font-size="12.5" font-weight="800">Selalu Aktif • Punya Memori • Dashboard</text>',
 
       '    <!-- Bot 1: Orchestrator Bot (Single Active Nusantara Blue Focal Hub) -->',
       '    <g class="kiro-svg-card" transform="translate(16, 72)">',
@@ -380,18 +380,18 @@
       '      <text x="86" y="27" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">Orchestrator Bot</text>',
       '      <rect x="166" y="12" width="146" height="22" rx="7" fill="#307FE2"/>',
       '      <text x="239" y="27" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">Conductor • Astra High</text>',
-      '      <text x="14" y="52" fill="#FFFFFF" font-size="11.5" font-weight="700">Memimpin Delivery Paralel &amp; Approval Gate</text>',
-      '      <text x="14" y="69" fill="#E2ECF9" font-size="10.5" font-weight="500">Memori Arsitektur • Circuit Breaker Max 2x Retry</text>',
+      '      <text x="14" y="52" fill="#FFFFFF" font-size="11.5" font-weight="700">Delivery Paralel &amp; Approval Gate</text>',
+      '      <text x="14" y="69" fill="#E2ECF9" font-size="10.5" font-weight="500">Max 2x Retry • Cek Deploy Vercel</text>',
       '      <rect x="14" y="82" width="154" height="22" rx="7" fill="#307FE2"/>',
       '      <text x="91" y="97" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">Delivery Dashboard</text>',
       '      <rect x="176" y="82" width="154" height="22" rx="7" fill="#307FE2"/>',
-      '      <text x="253" y="97" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">No Auto-Push to main</text>',
+      '      <text x="253" y="97" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700">0 Auto-Push main</text>',
       '    </g>',
 
       '    <!-- Internal Animated Handoff Arrow: Issue Triage -> Orchestrator -->',
       '    <line class="kiro-flow-edge" x1="188" y1="214" x2="188" y2="188" stroke="#0857C3" stroke-width="2.2" marker-end="url(#kiro-arrow-nusantara)"/>',
-      '    <rect x="104" y="191" width="168" height="18" rx="6" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1" filter="url(#neu-raised-svg)"/>',
-      '    <text x="188" y="203" text-anchor="middle" fill="#0857C3" font-size="9.5" font-weight="800">session_send (Tiket Matang)</text>',
+      '    <rect x="122" y="191" width="132" height="18" rx="6" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1" filter="url(#neu-raised-svg)"/>',
+      '    <text x="188" y="203" text-anchor="middle" fill="#0857C3" font-size="9.5" font-weight="800">Handoff Tiket</text>',
 
       '    <!-- Bot 2: Issue Triage Bot (Extruded Neumorphic Card) -->',
       '    <g class="kiro-svg-card" transform="translate(16, 216)">',
@@ -399,18 +399,18 @@
       '      <rect x="14" y="11" width="140" height="22" rx="7" fill="#E2ECF9"/>',
       '      <text x="84" y="26" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">Issue Triage Bot</text>',
       '      <rect x="162" y="11" width="168" height="22" rx="7" fill="#E2ECF9"/>',
-      '      <text x="246" y="26" text-anchor="middle" fill="#307FE2" font-size="10" font-weight="700">Permission: Strictly Read-Only</text>',
-      '      <text x="14" y="48" fill="#0F172A" font-size="11" font-weight="700">Investigasi Root-Cause, File Kandidat &amp; Dedup Memori</text>',
+      '      <text x="246" y="26" text-anchor="middle" fill="#307FE2" font-size="10" font-weight="700">100% Read-Only</text>',
+      '      <text x="14" y="48" fill="#0F172A" font-size="11" font-weight="700">Cari Root Cause &amp; Prioritas P0–P3</text>',
       '      <rect x="14" y="61" width="154" height="22" rx="7" fill="#E2ECF9"/>',
-      '      <text x="91" y="76" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Issue Triage Dashboard</text>',
+      '      <text x="91" y="76" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Triage Dashboard</text>',
       '      <rect x="176" y="61" width="154" height="22" rx="7" fill="#E2ECF9"/>',
-      '      <text x="253" y="76" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Skoring Prioritas P0–P3</text>',
+      '      <text x="253" y="76" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Skoring P0–P3</text>',
       '    </g>',
 
       '    <!-- Internal Animated Handoff Arrow: CI Bot -> Issue/Orchestrator -->',
       '    <line class="kiro-flow-edge" x1="188" y1="336" x2="188" y2="312" stroke="#307FE2" stroke-width="2" marker-end="url(#kiro-arrow-cakrawala)"/>',
-      '    <rect x="112" y="315" width="152" height="17" rx="6" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1" filter="url(#neu-raised-svg)"/>',
-      '    <text x="188" y="327" text-anchor="middle" fill="#0857C3" font-size="9" font-weight="700">Alert CVE / Fix Ticket</text>',
+      '    <rect x="126" y="315" width="124" height="17" rx="6" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1" filter="url(#neu-raised-svg)"/>',
+      '    <text x="188" y="327" text-anchor="middle" fill="#0857C3" font-size="9" font-weight="700">Alert Build / CVE</text>',
 
       '    <!-- Bot 3: CI & Dependency Bot (Extruded Neumorphic Card) -->',
       '    <g class="kiro-svg-card" transform="translate(16, 338)">',
@@ -418,12 +418,12 @@
       '      <rect x="14" y="10" width="154" height="22" rx="7" fill="#E2ECF9"/>',
       '      <text x="91" y="25" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">CI &amp; Dependency Bot</text>',
       '      <rect x="176" y="10" width="154" height="22" rx="7" fill="#E2ECF9"/>',
-      '      <text x="253" y="25" text-anchor="middle" fill="#307FE2" font-size="10" font-weight="700">Cron Harian • Audit Mode</text>',
-      '      <text x="14" y="47" fill="#0F172A" font-size="11" font-weight="700">Cek tsc / lint / build &amp; Deteksi Unused Packages / CVE</text>',
+      '      <text x="253" y="25" text-anchor="middle" fill="#307FE2" font-size="10" font-weight="700">Cron • Audit Mode</text>',
+      '      <text x="14" y="47" fill="#0F172A" font-size="11" font-weight="700">Cek tsc, lint, build &amp; Audit CVE</text>',
       '      <rect x="14" y="59" width="154" height="22" rx="7" fill="#E2ECF9"/>',
-      '      <text x="91" y="74" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Repo Health Dashboard</text>',
+      '      <text x="91" y="74" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Health Dashboard</text>',
       '      <rect x="176" y="59" width="154" height="22" rx="7" fill="#E2ECF9"/>',
-      '      <text x="253" y="74" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Morning Health Digest</text>',
+      '      <text x="253" y="74" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="700">Zero-Spam Alert</text>',
       '    </g>',
       '  </g>',
 
@@ -445,8 +445,8 @@
       '      <rect x="14" y="12" width="344" height="48" rx="14" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1.2"/>',
       '    </g>',
       '    <circle cx="30" cy="27" r="4" fill="#307FE2"/>',
-      '    <text x="40" y="30" fill="#0857C3" font-size="10" font-weight="800" letter-spacing="0.9">3. WORKSHOP — 6 EPHEMERAL WORKER AGENTS</text>',
-      '    <text x="30" y="48" fill="#0F172A" font-size="12.5" font-weight="800">Task-Scoped • Fresh Context • Least Privilege</text>',
+      '    <text x="40" y="30" fill="#0857C3" font-size="10" font-weight="800" letter-spacing="0.9">3. EKSEKUTOR — 6 TIM PEKERJA</text>',
+      '    <text x="30" y="48" fill="#0F172A" font-size="12.5" font-weight="800">Fokus 1 Tugas • Chat Bersih • Izin Terbatas</text>',
 
       '    <!-- Row 1: tech-lead & integrator -->',
       '    <g class="kiro-svg-card" transform="translate(14, 72)">',
@@ -519,7 +519,7 @@
 
       '    <!-- Soft Neumorphic Workshop Footer Pill -->',
       '    <rect x="14" y="408" width="344" height="24" rx="8" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1" filter="url(#neu-raised-svg)"/>',
-      '    <text x="186" y="424" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="800">Selesai Tugas = Sesi Ditutup (0% Context Pollution Antar Agent)</text>',
+      '    <text x="186" y="424" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="800">Tugas Selesai = Sesi Ditutup (Chat Tetap Bersih)</text>',
       '  </g>',
       '</svg>',
       '</div>'
@@ -702,7 +702,7 @@
       '      <!-- Animated Bounded Retry Feedback Loop (Step 5 -> Step 3) -->',
       '      <path class="kiro-retry-edge" d="M 926 202 L 926 234 L 518 234 L 518 206" fill="none" stroke="#307FE2" stroke-width="2.2" marker-end="url(#pipe-arrow-sky)"/>',
       '      <rect x="602" y="220" width="248" height="24" rx="8" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1" filter="url(#pipe-neu-raised-svg)"/>',
-      '      <text x="726" y="236" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="800">Jika FAIL: Targeted Re-Dispatch (Max 2x Retry)</text>',
+      '      <text x="726" y="236" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="800">Jika Gagal → Perbaiki Otomatis (Maks 2×)</text>',
 
       '      <line class="kiro-flow-edge" x1="1014" y1="115" x2="1036" y2="115" stroke="#0857C3" stroke-width="2.5" marker-end="url(#pipe-arrow-blue)"/>',
 
@@ -1159,13 +1159,13 @@
         type: 'doughnut',
         data: {
           labels: [
-            'Luna Low (60% — FE/BE/Docs)',
-            'Sol Medium (22% — Integrator/Triage)',
-            'Astra High (18% — Lead/QA)'
+            'Model Hemat (60% — FE/BE/Docs)',
+            'Model Sedang (22% — Gabung/Cek)',
+            'Model Pintar (18% — Desain/QA)'
           ],
           datasets: [
             {
-              label: 'Simulasi Volume Tugas (%)',
+              label: 'Porsi Tugas (%)',
               data: [60, 22, 18],
               backgroundColor: [PALETTE.mentari, PALETTE.cakrawala, PALETTE.nusantara],
               borderColor: PALETTE.neuBase,
@@ -1193,7 +1193,7 @@
           plugins: {
             subtitle: {
               display: true,
-              text: 'Simulasi Distribusi Tugas & Efisiensi Token (Illustrative)',
+              text: 'Simulasi Pembagian Tugas & Hemat Token',
               color: PALETTE.nusantara,
               font: {
                 family: "'Inter', -apple-system, sans-serif",
@@ -1267,15 +1267,15 @@
         type: 'bar',
         data: {
           labels: [
-            '1. Design & Contract',
-            '2. FE + BE Coding',
-            '3. Merge, QA & Fix',
-            '4. Auto-Docs & PR'
+            '1. Rencana',
+            '2. Coding FE + BE',
+            '3. Gabung & QA',
+            '4. Docs & PR'
           ],
           datasets: [
             {
               type: 'bar',
-              label: 'Single-Session (Menit)',
+              label: '1 Chat Biasa (Menit)',
               data: [4.0, 14.0, 9.5, 4.5],
               backgroundColor: PALETTE.mentari,
               borderColor: PALETTE.cakrawala,
@@ -1286,7 +1286,7 @@
             },
             {
               type: 'bar',
-              label: 'Kiro Crew Paralel (Menit)',
+              label: 'Tim Paralel (Menit)',
               data: [1.0, 4.5, 2.5, 1.0],
               backgroundColor: PALETTE.nusantara,
               borderColor: PALETTE.nusantara,
@@ -1297,7 +1297,7 @@
             },
             {
               type: 'line',
-              label: 'Single-Session Drift (%)',
+              label: 'Chat Penuh — 1 Chat (%)',
               data: [22, 58, 84, 92],
               borderColor: PALETTE.navy,
               backgroundColor: PALETTE.navy,
@@ -1311,7 +1311,7 @@
             },
             {
               type: 'line',
-              label: 'Kiro Crew Isolated (%)',
+              label: 'Chat Penuh — Tim Paralel (%)',
               data: [12, 15, 14, 10],
               borderColor: PALETTE.cakrawala,
               backgroundColor: PALETTE.cakrawala,
@@ -1346,7 +1346,7 @@
           plugins: {
             subtitle: {
               display: true,
-              text: 'Simulasi Turnaround & Context Pollution per Tahap (Illustrative)',
+              text: 'Perbandingan Waktu Kerja & Kepenuhan Chat per Tahap',
               color: PALETTE.nusantara,
               font: {
                 family: "'Inter', -apple-system, sans-serif",
@@ -1428,7 +1428,7 @@
               max: 100,
               title: {
                 display: true,
-                text: 'Context Pollution / Drift (%)',
+                text: 'Kepenuhan Chat (%)',
                 color: PALETTE.nusantara,
                 font: {
                   family: "'Inter', -apple-system, sans-serif",
