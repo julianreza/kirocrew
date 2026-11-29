@@ -70,18 +70,19 @@ Buka sidebar kiri **Bots** di Kiro Crew Web Dashboard dan buat 3 bot berikut den
 
 ## Step 4 — Cheat Sheet Prompt untuk Live Demo (35 Menit, Anti-Dead-Air)
 
-> **Catatan:** Skenario Flagged Orders sebelumnya sudah ter-merge ke `main` di PR #1. Demo terbaru menggunakan **GitHub Issue #4** (`https://github.com/julianreza/kirocrew/issues/4` — *Customers Plan & Inactive Filters + Inactive Count Badge + strict `POST /api/customers` validation*).
+> **Catatan:** Skenario Flagged Orders sebelumnya sudah ter-merge ke `main` di PR #1. Demo terbaru menggunakan **GitHub Issue #16** (`https://github.com/julianreza/kirocrew/issues/16` — *Customers Plan & Inactive Filters + Inactive Count Badge + strict `POST /api/customers` validation*).
 
 ### Pre-Demo (Dilakukan H-1 / 15 menit sebelum acara)
+- Untuk alert error, periksa environment Vercel: `DISCORD_ERROR_WEBHOOK_URL` harus menuju `#ci-health` dan `GITHUB_ERROR_TOKEN` harus punya izin membuat issue. Lihat [env.example](../../env.example). Koneksi bot Discord terpisah dari webhook ini. Uji kedua tujuan sebelum demo; pengiriman dapat gagal atau dilewati.
 - **Ke `CI & Dependency Bot` (`#ci-health`):**
   > `Baca PLAYBOOK.md terbaru. Jalankan full repo health check (tsc, lint, build), audit package.json, dan live production 5xx probe ke https://kirocrew.vercel.app. Update Repo Health Dashboard kamu.`
 - **Ke `Issue Triage Bot` (`#issue-triage`):**
-  > `Baca PLAYBOOK.md terbaru. Cek GitHub Issues terbuka di julianreza/kirocrew (termasuk Issue #4), triage file terdampak, kasih prioritas P0-P3, update Issue Triage Dashboard, dan kirim Triage Card ke #issue-triage.`
+  > `Baca PLAYBOOK.md terbaru. Cek GitHub Issues terbuka di julianreza/kirocrew (termasuk Issue #16), triage file terdampak, kasih prioritas P0-P3, update Issue Triage Dashboard, dan kirim Triage Card ke #issue-triage.`
 
 ### Di Atas Panggung — Babak 1 (Menit 10–14)
-1. Tunjukkan 30 detik **Repo Health Dashboard** (`CI & Dependency Bot`, termasuk status **Live Prod Endpoints** `HTTP 200`) & 30 detik **Triage Dashboard** (`Issue Triage Bot`, sudah menarik **GitHub Issue #4**).
+1. Tunjukkan 30 detik **Repo Health Dashboard** (`CI & Dependency Bot`, termasuk status **Live Prod Endpoints** `HTTP 200`) & 30 detik **Triage Dashboard** (`Issue Triage Bot`, sudah menarik **GitHub Issue #16**).
 2. Dari HP lewat Discord `#delivery`, kirim ke **`Orchestrator Bot`**:
-   > `[mini] Tolong kerjakan tiket dari Issue Triage Bot (GitHub Issue #4): tambahkan filter plan & active + summary activeCount/inactiveCount serta validasi email & spent >= 0 di Customers API (app/api/customers/route.ts), dan tampilkan filter Plan + toggle Inactive Only + Inactive Count Badge di Customers Directory UI (components/dashboard/data-section.tsx). Jalankan Tech Lead dulu untuk API contract & file ownership, lalu tunggu approval saya.`
+   > `[mini] Tolong kerjakan tiket dari Issue Triage Bot (GitHub Issue #16): tambahkan filter plan & active + summary activeCount/inactiveCount serta validasi email & spent >= 0 di Customers API (app/api/customers/route.ts), dan tampilkan filter Plan + toggle Inactive Only + Inactive Count Badge di Customers Directory UI (components/dashboard/data-section.tsx). Jalankan Tech Lead dulu untuk API contract & file ownership, lalu tunggu approval saya.`
 3. Tunggu ~30–60 detik → **Proposal Card** muncul di Discord & Dashboard → tunjukkan **Strict File Ownership** + **Command-Denied List / Sandbox** → balas dari HP:
    > `Approve, silakan jalankan be-worker dan fe-worker paralel.`
 

@@ -323,11 +323,11 @@
       '      <text x="14" y="70" fill="#0857C3" font-size="10" font-weight="600">Proposal &amp; Report Card</text>',
       '    </g>',
 
-      '    <!-- Channel 2: #triage -->',
+      '    <!-- Channel 2: #issue-triage -->',
       '    <g class="kiro-svg-card" transform="translate(16, 232)">',
       '      <rect x="0" y="0" width="240" height="86" rx="14" fill="#E8EEF5" stroke="#FFFFFF" stroke-width="1.2" filter="url(#neu-raised-svg)"/>',
       '      <rect x="14" y="14" width="90" height="22" rx="8" fill="#E2ECF9" stroke="#FFFFFF" stroke-width="1"/>',
-      '      <text x="59" y="29" text-anchor="middle" fill="#0857C3" font-size="11.5" font-weight="800">#triage</text>',
+      '      <text x="59" y="29" text-anchor="middle" fill="#0857C3" font-size="10" font-weight="800">#issue-triage</text>',
       '      <rect x="112" y="14" width="114" height="22" rx="8" fill="#E2ECF9"/>',
       '      <text x="169" y="29" text-anchor="middle" fill="#307FE2" font-size="9.5" font-weight="700">Read-Only</text>',
       '      <text x="14" y="53" fill="#0F172A" font-size="11.5" font-weight="800">Bug &amp; Issue Intake</text>',
