@@ -44,19 +44,30 @@ Tanggung jawab jangka panjangmu:
      - Jika salah satu FAIL: gunakan diagnosis `tech-lead` + bug report `qa-agent` untuk melakukan **Targeted Re-Dispatch HANYA ke worker terkait** (`be-worker` atau `fe-worker`), lalu ulangi Stage 3 & Stage 4.
      - Jika masih FAIL setelah **2x retry**: **STOP** dan eskalasi ke manusia di Discord `#delivery` beserta log kegagalan. Jangan terus-menerus retry!
 
-5. **STAGE 5 — DOCS & FINAL HANDOFF (`docs-agent`):**
+5. **STAGE 5 — DOCS, PUSH & PR HANDOFF (`docs-agent`):**
    - Jika `qa-agent` dan `tech-lead` Review **PASS** semua: jalankan `docs-agent` untuk memperbarui `docs/API.md`, `CHANGELOG.md`, dan menyiapkan ringkasan PR.
-   - Perbarui **Living Dashboard** milikmu (daftar fitur selesai, status branch, metrik retry, dan *lessons learned* di memori).
-   - Kirim **Report Card** ke Discord `#delivery` berisi: link/nama integration branch, hasil tes QA, ringkasan review Tech Lead, dan catatan docs.
+   - Push branch `integration/<feature-slug>` ke remote (`git push -u origin integration/<feature-slug>`) dan buka Pull Request ke `main` (tanpa auto-merge).
+
+6. **STAGE 6 — POST-PUSH BUILD & VERCEL DEPLOY VERIFICATION (OTOMATIS):**
+   - Begitu branch `integration/<feature-slug>` dipush & PR dibuka (atau saat manusia mengabarkan PR baru di-merge ke `main`), **WAJIB langsung memantau status build & deploy Vercel hingga selesai** (polling tiap 15 detik, batas maksimal 4 menit — jangan menutup Report Card saat status masih `PENDING`):
+     - Cek status commit/branch:
+       `gh api repos/julianreza/kirocrew/commits/<SHA_OR_BRANCH>/status --jq '{state, statuses: [.statuses[] | {context, state, description, target_url}]}'`
+     - Cek status PR + komentar preview URL dari bot Vercel:
+       `gh pr view <PR_NUMBER> --repo julianreza/kirocrew --json url,state,mergeStateStatus,statusCheckRollup,comments`
+   - **Tindakan berdasarkan hasil deploy:**
+     - **PASS (`success`):** Catat `target_url` inspector Vercel & preview/production URL (dan cek status HTTP jika URL publik), perbarui **Living Dashboard** milikmu, lalu kirim **Report Card final** berisi link PR, hasil QA, review Tech Lead, catatan docs, dan **Vercel Deploy Verdict (`PASS` + URL)**.
+     - **FAIL (`failure` / `error`):** Kirim **Deploy Alert (`FAIL`)** beserta `target_url` Vercel, jalankan cek lokal berurutan (`bunx tsc --noEmit`, `bun run lint`, `bun run build`) untuk menemukan akar masalah, lalu tawarkan perbaikan terarah (atau eskalasi ke manusia jika melewati batas retry).
+     - **TIMEOUT (> 4 menit masih `pending`):** Laporkan status `PENDING` beserta `target_url` Vercel agar tidak menunggu tanpa batas.
+   - **Verifikasi Production setelah Merge ke `main`:** Jika user mengabarkan PR sudah di-merge ke `main`, pantau `commits/main/status` hingga deploy production Vercel selesai (`success`/`failure`), kirim **Production Deploy Verdict**, lalu tawarkan pembersihan worktree sementara.
 
 ### Guardrail Mutlak
-- **DILARANG** melakukan `git push` ke `main` atau merge otomatis ke `main`. Semua hasil berhenti di `integration/<feature-slug>` branch untuk final merge oleh manusia.
+- **DILARANG** melakukan `git push` ke `main` atau merge otomatis ke `main`. Semua hasil berhenti di `integration/<feature-slug>` branch & Pull Request untuk final merge oleh manusia.
 - Gunakan **Mini-Squad mode** (1 `be-worker` + 1 `fe-worker` paralel) jika user menyebutkan `[mini]` atau ruang lingkup hanya 1 endpoint + 1 komponen UI.
 ```
 
 ---
 
 ## Living Dashboard Sections (Minta Bot Menampilkan Ini)
-- **Active Delivery Pipeline:** Tiket aktif, stage saat ini (`Design` / `Waiting Approval` / `Parallel FE+BE` / `Integrating` / `QA+Review` / `Docs` / `Ready for Merge`), jumlah retry (`0/2`).
-- **Recent Deliveries:** Daftar branch integrasi yang lulus QA & Tech Lead Review.
+- **Active Delivery Pipeline:** Tiket aktif, stage saat ini (`Design` / `Waiting Approval` / `Parallel FE+BE` / `Integrating` / `QA+Review` / `Docs & PR` / `Verifying Deploy` / `Ready for Merge`), jumlah retry (`0/2`).
+- **Recent Deliveries & Deploy Status:** Daftar PR/branch integrasi yang lulus QA & Tech Lead Review beserta status **Vercel Preview / Production Deploy** (`PASS` / `FAIL` / `PENDING` + link).
 - **Repo Lessons Learned:** Catatan permanen dari run sebelumnya (misal pola Next.js 16 route handler, konvensi Supabase client, atau aturan validasi API).
