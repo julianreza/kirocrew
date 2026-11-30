@@ -1,11 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { reportServerError } from "@/lib/report-server-error";
+import type {
+  CustomerPlan,
+  CustomersListResponse,
+  CustomersQuery,
+  CustomersSummary,
+} from "@/lib/contracts/customers";
+import type { CustomerRecord } from "@/lib/dashboard-data";
 
-const VALID_PLANS = new Set(["Enterprise", "Growth", "Starter"]);
+const VALID_PLANS = new Set<string>(["Enterprise", "Growth", "Starter"]);
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Empty plan or active means "no filter", the same as an absent parameter.
+function parseCustomersQuery(
+  params: URLSearchParams
+): { query: CustomersQuery } | { error: string } {
+  const q = params.get("q")?.trim() || undefined;
+  const plan = params.get("plan") ?? "";
+  const active = params.get("active") ?? "";
+
+  if (plan && !VALID_PLANS.has(plan)) {
+    return { error: "plan must be Enterprise, Growth or Starter" };
+  }
+  if (active && active !== "true" && active !== "false") {
+    return { error: "active must be true or false" };
+  }
+  return {
+    query: {
+      q,
+      plan: plan ? (plan as CustomerPlan) : undefined,
+      active: active ? active === "true" : undefined,
+    },
+  };
+}
+
+// Missing spent is 0. Empty, non-numeric, negative or NaN values are rejected.
+function parseSpent(value: unknown): number | null {
+  if (value === undefined || value === null) return 0;
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : NaN;
+  if (!Number.isFinite(n) || n < 0) return null;
+  return Math.round(n);
+}
 
 export async function GET(request: NextRequest) {
-  const q = request.nextUrl.searchParams.get("q")?.trim();
+  const parsed = parseCustomersQuery(request.nextUrl.searchParams);
+  if ("error" in parsed) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  const { q, plan, active } = parsed.query;
 
   const supabase = await createClient();
   let query = supabase
@@ -13,6 +61,9 @@ export async function GET(request: NextRequest) {
     .select("id, name, email, plan, spent, joined, active")
     .order("spent", { ascending: false });
 
+  if (plan) {
+    query = query.eq("plan", plan);
+  }
   if (q) {
     const safe = q.replace(/[,()]/g, "");
     query = query.or(
@@ -39,7 +90,19 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ data: data ?? [] });
+  // shortcut: active filter applied in memory over the q+plan rows, so the summary
+  // is counted over the same rows. Move to a DB count query when the table grows.
+  const rows = (data ?? []) as CustomerRecord[];
+  const activeCount = rows.filter((row) => row.active).length;
+  const summary: CustomersSummary = {
+    activeCount,
+    inactiveCount: rows.length - activeCount,
+  };
+  const body: CustomersListResponse = {
+    data: active === undefined ? rows : rows.filter((row) => row.active === active),
+    summary,
+  };
+  return NextResponse.json(body);
 }
 
 export async function POST(request: NextRequest) {
@@ -56,12 +119,24 @@ export async function POST(request: NextRequest) {
     typeof body.plan === "string" && VALID_PLANS.has(body.plan)
       ? body.plan
       : "Starter";
-  const spent = Math.max(0, Math.round(Number(body.spent) || 0));
+  const spent = parseSpent(body.spent);
   const active = typeof body.active === "boolean" ? body.active : true;
 
   if (!name || !email) {
     return NextResponse.json(
       { error: "name and email are required" },
+      { status: 400 }
+    );
+  }
+  if (!EMAIL_PATTERN.test(email)) {
+    return NextResponse.json(
+      { error: "email must be a valid email address" },
+      { status: 400 }
+    );
+  }
+  if (spent === null) {
+    return NextResponse.json(
+      { error: "spent must be a non-negative number" },
       { status: 400 }
     );
   }
